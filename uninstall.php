@@ -13,13 +13,29 @@ global $wpdb;
 $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}dori_chatbot_logs");
 $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}dori_chatbot_settings");
 
-// ✅ 3. Delete uploaded assets (if your plugin stores any files)
+// ✅ 3. Delete uploaded assets using WP_Filesystem
 $upload_dir = wp_upload_dir();
 $plugin_assets_dir = $upload_dir['basedir'] . '/dori-chatbot-assets/';
 
-if (is_dir($plugin_assets_dir)) {
-    array_map('unlink', glob("$plugin_assets_dir/*")); // Delete all files inside the directory
-    rmdir($plugin_assets_dir); // Remove the directory itself
+// Initialize the WordPress filesystem
+require_once(ABSPATH . 'wp-admin/includes/file.php');
+$creds = request_filesystem_credentials(site_url() . '/wp-admin/', '', false, false, array());
+
+if (WP_Filesystem($creds)) {
+    global $wp_filesystem;
+    
+    if ($wp_filesystem->is_dir($plugin_assets_dir)) {
+        // Delete all files in the directory
+        $files = $wp_filesystem->dirlist($plugin_assets_dir);
+        if (is_array($files)) {
+            foreach ($files as $file) {
+                $wp_filesystem->delete($plugin_assets_dir . $file['name'], false, 'f');
+            }
+        }
+        
+        // Remove the directory itself
+        $wp_filesystem->rmdir($plugin_assets_dir, false);
+    }
 }
 
 // ✅ 4. Remove transient data (if your plugin stores temporary data)
