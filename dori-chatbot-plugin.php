@@ -3,10 +3,10 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 /*
 Plugin Name: Mori Chatbot
-Description: Dori Chat Bot allows users to integrate a chatbot by simply adding a shortcode to any page.
-Version: 2.0.3
-Author: Dori Tech
-Author URI:  https://dori.tech/
+Description: Mori Chat Bot allows users to integrate a chatbot by simply adding a shortcode to any page.
+Version: 3.0.0
+Author: Mori Tech
+Author URI:  https://mori.style/
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
@@ -21,25 +21,15 @@ function dori_chatbot_enqueue_scripts() {
     $plugin_dir = plugin_dir_path(__FILE__);
 
     // Get modification time for cache busting
-    $chatbot_js_path = $plugin_dir . 'assets/js/wrapper.js';
-    $marked_js_path = $plugin_dir . 'assets/js/marked.min.js';
+    $chatbot_js_path = $plugin_dir . 'assets/js/widget.js';
 
     $chatbot_js_version = file_exists($chatbot_js_path) ? filemtime($chatbot_js_path) : time();
-    $marked_js_version = file_exists($marked_js_path) ? filemtime($marked_js_path) : time();
 
-    // Enqueue marked.min.js - keep as regular script
-    wp_enqueue_script(
-        'marked-js',
-        plugins_url('/assets/js/marked.min.js', __FILE__),
-        array(),
-        $marked_js_version,
-        true
-    );
 
-    // Enqueue wrapper.js as module - IMPORTANT: NO DEPENDENCIES HERE!
+    // Enqueue widget.js as module - IMPORTANT: NO DEPENDENCIES HERE!
     wp_register_script(
         'dori-chatbot-script',
-        plugins_url('/assets/js/wrapper.js', __FILE__),
+        plugins_url('/assets/js/widget.js', __FILE__),
         array(), // Remove dependencies from here
         $chatbot_js_version,
         true
@@ -53,12 +43,9 @@ function dori_chatbot_enqueue_scripts() {
 
     // Get the user string from the database
     $sharing_id = get_option('dori-chatbot-sharing-id');
-
     // Pass the user string and plugin URL to JavaScript
     wp_localize_script('dori-chatbot-script', 'chatbotData', array(
         'sharingID' => esc_js($sharing_id),
-        'pluginUrl' => plugins_url('/', __FILE__),
-        'markedUrl' => plugins_url('/assets/js/marked.min.js', __FILE__), // Add the URL to marked.js
     ));
 }
 add_action('wp_enqueue_scripts', 'dori_chatbot_enqueue_scripts');
@@ -420,7 +407,7 @@ function dori_chatbot_get_client_credentials() {
 function dori_chatbot_settings_page() {
     if (isset($_GET['wc_keys_generated'])) {
         if ($_GET['wc_keys_generated'] === 'success') {
-            $message = '<strong>Success!</strong> Your store has been connected to Dori service successfully!';
+            $message = '<strong>Success!</strong> Your store has been connected to Mori service successfully!';
             if (isset($_GET['auto_crawl_started']) && $_GET['auto_crawl_started'] === 'true') {
                 $message .= ' Product crawling has been automatically started.';
             }
@@ -434,9 +421,9 @@ function dori_chatbot_settings_page() {
     ?>
     <div class="wrap dv-admin-wrap">
         <div class="dv-header">
-            <h1><span class="dv-logo">🤖</span> Dori Setup</h1>
-            <p class="dv-subtitle">Connect your WooCommerce store to Dori AI service in just a few simple steps</p>
-            <p class="dv-buy-link">Don't have Dori yet? <a href="https://dori.tech" target="_blank" class="dv-header-link">Get Dori at dori.tech →</a></p>
+            <h1><span class="dv-logo">🤖</span> Mori Setup</h1>
+            <p class="dv-subtitle">Connect your WooCommerce store to Mori AI service in just a few simple steps</p>
+            <p class="dv-buy-link">Don't have Mori yet? <a href="https://mori.style" target="_blank" class="dv-header-link">Get Mori at mori.style →</a></p>
         </div>
         
         <div class="dv-container">
@@ -456,16 +443,14 @@ function dori_chatbot_settings_page() {
                         <div class="dv-notice dv-notice-success">
                             <div class="dv-notice-icon">🎉</div>
                             <div class="dv-notice-content">
-                                <strong>Congratulations!</strong> Your WooCommerce store is now connected to Dori service. 
-                                You can now use the <code>[dori-chatbot]</code> shortcode on any page to display your Dori chat widget.
+                                <strong>Congratulations!</strong> Your WooCommerce store is now connected to Mori service. 
                             </div>
                         </div>
                         
                         <div class="dv-final-actions">
                             <h3>Next Steps:</h3>
                             <ul class="dv-checklist">
-                                <li>Add <code>[dori-chatbot]</code> shortcode to your pages</li>
-                                <li>Test the Dori chat widget on your website</li>
+                                <li>Test the Mori chat widget on your website</li>
                                 <li>Product crawling was automatically initiated</li>
                                 <li>Monitor crawling progress in the Crawler Status below</li>
                             </ul>
@@ -478,12 +463,12 @@ function dori_chatbot_settings_page() {
                 <div class="dv-step">
                     <div class="dv-step-header">
                         <span class="dv-step-number">1</span>
-                        <h2>Connect Store to Dori</h2>
+                        <h2>Connect Store to Mori</h2>
                     </div>
                     <div class="dv-step-content">
                         <p class="dv-description">
-                            Enter your Integration ID from your Dori dashboard and connect your WooCommerce store to the Dori service.
-                            You received this ID after purchasing Dori from <a href="https://dori.tech" target="_blank">dori.tech</a>.
+                            Enter your Integration ID from your Mori dashboard and connect your WooCommerce store to the Mori service.
+                            You received this ID after purchasing Mori from <a href="https://mori.style" target="_blank">mori.style</a>.
                         </p>
                         
                         <?php if (!class_exists('WooCommerce')): ?>
@@ -520,7 +505,7 @@ function dori_chatbot_settings_page() {
                                 
                                 <div class="dv-step-actions">
                                     <button type="submit" class="dv-btn dv-btn-primary" id="connect-store-btn">
-                                        <span class="dv-btn-text">🔗 Connect Store to Dori</span>
+                                        <span class="dv-btn-text">🔗 Connect Store to Mori</span>
                                         <span class="dv-btn-loading" style="display: none;">
                                             <span class="dv-spinner"></span>
                                             Connecting...
@@ -528,7 +513,7 @@ function dori_chatbot_settings_page() {
                                     </button>
                                 </div>
                                 <div class="dv-help-text">
-                                    This will save your Integration ID, securely generate API keys, and establish the connection with your Dori service.
+                                    This will save your Integration ID, securely generate API keys, and establish the connection with your Mori service.
                                 </div>
                                 
                                 <div class="dv-loading-message" id="loading-message" style="display: none;">
@@ -581,7 +566,7 @@ function dori_chatbot_settings_page() {
                 return false;
             }
             
-            if (!confirm('This will connect your store to Dori service. The process may take up to 10 seconds. Continue?')) {
+            if (!confirm('This will connect your store to Mori service. The process may take up to 10 seconds. Continue?')) {
                 e.preventDefault();
                 return false;
             }

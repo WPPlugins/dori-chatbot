@@ -53,5 +53,5 @@ $wpdb->query("DELETE FROM {$wpdb->usermeta} WHERE meta_key LIKE 'dori_chatbot_%'
 // ✅ 7. Remove any additional options stored in `wp_options` table (optional)
 $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE 'dori_chatbot_%'");
 
-error_log("Dori Chatbot Plugin: All data and files have been deleted.");
+error_log("Mori Chatbot Plugin: All data and files have been deleted.");
 ?>

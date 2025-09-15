@@ -131,7 +131,7 @@ class Dori_Chatbot_Product_Crawler {
             <div class="dv-step-content">
                 <p class="dv-description">
                     Monitor your product crawling status. The crawler syncs your WooCommerce products 
-                    with Dori service for better product recommendations.
+                    with Mori service for better product recommendations.
                 </p>
                 
                 <div id="dv-crawler-status">
@@ -347,7 +347,7 @@ class Dori_Chatbot_Product_Crawler {
         
         if (empty($client_id) || empty($client_secret)) {
             echo '<div class="wrap"><h1>Product Crawler</h1>';
-            echo '<div class="notice notice-error"><p>Please configure your Integrate credentials in <a href="' . esc_url(admin_url('admin.php?page=dori-chatbot-settings')) . '">Dori Chatbot Settings</a> first.</p></div>';
+            echo '<div class="notice notice-error"><p>Please configure your Integrate credentials in <a href="' . esc_url(admin_url('admin.php?page=dori-chatbot-settings')) . '">Mori Chatbot Settings</a> first.</p></div>';
             echo '</div>';
             return;
         }

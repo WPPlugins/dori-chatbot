@@ -149,7 +149,7 @@ class Dori_Chatbot_WooCommerce_Integration {
             $table_name,
             array(
                 'user_id' => get_current_user_id(),
-                'description' => 'Dori Chatbot Auto Generated Keys - ' . gmdate('Y-m-d H:i:s'),
+                'description' => 'Mori Chatbot Auto Generated Keys - ' . gmdate('Y-m-d H:i:s'),
                 'permissions' => 'read_write',
                 'consumer_key' => wc_api_hash($consumer_key),
                 'consumer_secret' => $consumer_secret,
@@ -246,7 +246,7 @@ class Dori_Chatbot_WooCommerce_Integration {
                                             <div class="dv-notice dv-notice-error">
                             <div class="dv-notice-icon">⚠</div>
                             <div class="dv-notice-content">
-                                <strong>WooCommerce Required:</strong> Please install and activate WooCommerce to connect your store to Dori service.
+                                <strong>WooCommerce Required:</strong> Please install and activate WooCommerce to connect your store to Mori service.
                             </div>
                         </div>
                 </div>
@@ -291,7 +291,7 @@ class Dori_Chatbot_WooCommerce_Integration {
             </div>
             <div class="dv-step-content">
                 <p class="dv-description">
-                    Connect your WooCommerce store to the Dori service. This will automatically generate 
+                    Connect your WooCommerce store to the Mori service. This will automatically generate 
                     secure API keys and send them to your server for integration.
                 </p>
         
@@ -315,7 +315,7 @@ class Dori_Chatbot_WooCommerce_Integration {
                         
                         <div class="dv-step-actions">
                             <button type="submit" class="dv-btn dv-btn-primary" id="connect-store-btn">
-                                <span class="dv-btn-text">🔗 Connect Store to Dori</span>
+                                <span class="dv-btn-text">🔗 Connect Store to Mori</span>
                                 <span class="dv-btn-loading" style="display: none;">
                                     <span class="dv-spinner"></span>
                                     Connecting...
@@ -323,7 +323,7 @@ class Dori_Chatbot_WooCommerce_Integration {
                             </button>
                         </div>
                         <div class="dv-help-text">
-                            This will securely generate API keys and establish the connection with your Dori service.
+                            This will securely generate API keys and establish the connection with your Mori service.
                         </div>
                         
                         <div class="dv-loading-message" id="loading-message" style="display: none;">
@@ -355,7 +355,7 @@ class Dori_Chatbot_WooCommerce_Integration {
                             var $loadingMessage = $('#loading-message');
                             
                             // Show confirmation dialog
-                            if (!confirm('This will connect your store to Dori service. The process may take up to 10 seconds. Continue?')) {
+                            if (!confirm('This will connect your store to Mori service. The process may take up to 10 seconds. Continue?')) {
                                 e.preventDefault();
                                 return false;
                             }
