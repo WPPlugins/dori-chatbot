@@ -15,6 +15,7 @@ import { addViewportMeta, injectStyles } from "./utils/domUtils.js";
 import { markDownParser } from "./utils/markDownParser.js";
 
 import { sendMessage } from "./api.js";
+import { domElements } from "./utils/DOMElements.js";
 
 export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   addViewportMeta();
@@ -52,44 +53,18 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   );
 
   const chatBox = createChatBox(customization);
-
-  // Create Chat Widget Elements
   const container = createContainer(isRTL, customization);
-
   const chatMessages = createChatMessages();
   const sendButton = createSendButton(isRTL, uiText.buttonText);
-
-  // chat button
-  const chatButton = createChatButton(
-    customization,
-    botData,
-    {
-      popupMessage,
-      chatBox,
-      container,
-      chatMessages,
-      sendButton,
-    },
-    uiText,
-    avatarSrc
-  );
-
-  // Add "Powered by Dori" footer
+  const chatButton = createChatButton(customization, botData, uiText, avatarSrc);
   const poweredBy = createPoweredBy(customization, botData);
-
   const chatInputContainer = createChatInputContainer();
   const chatInput = createChatInput(uiText.inputPlaceholder);
+  const chatHeader = createChatHeader(uiText.chatWithUs);
+  const closeButton = createCloseButton(customization);
 
   chatInputContainer.appendChild(chatInput);
   chatInputContainer.appendChild(sendButton);
-
-  const chatHeader = createChatHeader(uiText.chatWithUs);
-
-  const closeButton = createCloseButton(customization, {
-    chatBox,
-    chatButton,
-    container,
-  });
   chatHeader.appendChild(closeButton);
 
   chatBox.appendChild(chatHeader);
@@ -122,14 +97,11 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
     }, 3000);
   });
 
-  // Event Listeners
-
-  sendButton.addEventListener("click", () =>
-    sendMessage(chatInput, botData, chatMessages, sendButton, uiText)
-  );
+  sendButton.addEventListener("click", () => sendMessage(botData, uiText));
+  
   chatInput.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
-      sendMessage(chatInput, botData, chatMessages, sendButton, uiText);
+      sendMessage(botData, uiText);
     }
   });
 

@@ -1,55 +1,54 @@
-import { createProductCarouselInHTML } from "./components/productCarousel.js";
+import { createProductListInHTML } from "./components/productList.js";
+import { state } from "./state/state.js";
 import { removeLastSystemMessage, appendMessage } from "./utils/chatUtils.js";
 import { urls } from "./utils/urls.js";
+import { domElements } from "./utils/DOMElements.js";
+import { createLoadingDots } from "./components/loadingDots.js"; // Add this import at the top
 
 // Send Message Function
-export function sendMessage(
-  chatInput,
-  botData,
-  chatMessages,
-  sendButton,
-  uiText
-) {
+export function sendMessage(botData, uiText) {
+  const { chatInput } = domElements;
   const message = chatInput.value.trim();
   if (message) {
-    appendMessage("user", message, chatMessages, botData.bot_image);
+    appendMessage("user", message, botData.bot_image);
     chatInput.value = "";
-
-    callStreamingApi(message, botData, chatMessages, sendButton, uiText);
+    callStreamingApi(message, botData, uiText);
   }
 }
 
 // Call API Function with Streaming
-export async function callStreamingApi(
-  message,
-  botData,
-  chatMessages,
-  sendButton,
-  uiText
-) {
+export async function callStreamingApi(message, botData, uiText) {
+  const { messagesContainer: chatMessages, sendButton } = domElements;
   // Chat Functionality
   const API_URL = botData.route + urls.streamChat;
   const ASSISTANT_ID = botData.assistant_id;
-  // let THREAD_ID = sessionStorage.getItem('thread_id') || null;
-  let THREAD_ID = null;
-
+  const simpleCallStreamingAPI = async (newMessage) =>
+    await callStreamingApi(newMessage, botData, uiText);
   try {
+    if (state.repliedProduct) {
+      message =
+        `this message is replied to product with id ${state.repliedProduct.id}:` +
+        message;
+    }
+    const closeButton = document.querySelector("#dori-close-chat-header");
+    closeButton?.click();
+    state.repliedProduct = null;
     const delay = 1000; // Delay in milliseconds
     const retryCount = 3; // Number of retries
+    const simpleAppendMessage = (sender, newMessage) =>
+      appendMessage(sender, newMessage, botData.bot_image);
     const loadingMessage = appendMessage(
       "bot",
       '<div class="dori-loading-dots"><span></span><span></span><span></span></div>',
-      chatMessages,
       botData.bot_image
     );
     for (let attempt = 1; attempt <= 3; attempt++) {
-      
       try {
         sendButton.disabled = true;
 
         const requestBody = {
           assistant_id: ASSISTANT_ID,
-          thread_id: THREAD_ID,
+          thread_id: state.threadId,
           message: message,
         };
 
@@ -81,7 +80,6 @@ export async function callStreamingApi(
               uiText.rateLimitError ||
               "You have exceeded the rate limit. Please wait at least 24 hours before trying again."
             }`,
-            chatMessages,
             botData.bot_image
           );
           return;
@@ -94,7 +92,6 @@ export async function callStreamingApi(
         const reader = response.body.getReader();
         const decoder = new TextDecoder("utf-8");
         let doneReading = false;
-        let threadId = THREAD_ID;
         let buffer = ""; // Buffer to accumulate incoming data
         let currentBotMessage = null; // Reference to the current bot message
         let fullMessage = ""; // Variable to store the full message
@@ -113,10 +110,14 @@ export async function callStreamingApi(
 
               try {
                 const parsed = JSON.parse(jsonString);
+                const existingDots = document.querySelector(
+                  ".dori-products-loading-dots"
+                );
+                if (existingDots) {
+                  existingDots.remove();
+                }
                 if (parsed.thread_id) {
-                  threadId = parsed.thread_id;
-                  THREAD_ID = threadId;
-                  sessionStorage.setItem("thread_id", THREAD_ID);
+                  state.threadId = parsed.thread_id;
                 } else if (parsed.text) {
                   fullMessage += parsed.text; // Accumulate the full message
                   if (!currentBotMessage) {
@@ -131,8 +132,15 @@ export async function callStreamingApi(
                   } else {
                     updateLastAssistantMessage(fullMessage, chatMessages);
                   }
+                } else if (parsed.wait) {
+                  createLoadingDots();
                 } else if (parsed.products) {
-                  appendProducts(parsed.products, chatMessages, botData);
+                  appendProducts(
+                    parsed.products,
+                    botData,
+                    simpleCallStreamingAPI,
+                    simpleAppendMessage
+                  );
                 }
               } catch (err) {
                 console.error("Failed to parse JSON:", err);
@@ -145,10 +153,14 @@ export async function callStreamingApi(
             if (buffer.endsWith("}")) {
               try {
                 const parsed = JSON.parse(buffer);
+                const existingDots = document.querySelector(
+                  ".dori-products-loading-dots"
+                );
+                if (existingDots) {
+                  existingDots.remove();
+                }
                 if (parsed.thread_id) {
-                  threadId = parsed.thread_id;
-                  THREAD_ID = threadId;
-                  sessionStorage.setItem("thread_id", THREAD_ID);
+                  state.threadId = parsed.thread_id;
                 } else if (parsed.text) {
                   fullMessage += parsed.text; // Accumulate the full message
                   if (!currentBotMessage) {
@@ -163,8 +175,15 @@ export async function callStreamingApi(
                   } else {
                     updateLastAssistantMessage(fullMessage, chatMessages);
                   }
+                } else if (parsed.wait) {
+                  createLoadingDots();
                 } else if (parsed.products) {
-                  appendProducts(parsed.products, chatMessages, botData);
+                  appendProducts(
+                    parsed.products,
+                    botData,
+                    simpleCallStreamingAPI,
+                    simpleAppendMessage
+                  );
                 }
                 buffer = "";
               } catch (err) {
@@ -177,6 +196,7 @@ export async function callStreamingApi(
 
         // Don't remove the loading message anymore since we reused it
         currentBotMessage = null; // Reset for the next message
+        break;
       } catch (error) {
         if (attempt < retryCount) {
           loadingMessage.innerHTML =
@@ -193,29 +213,36 @@ export async function callStreamingApi(
     Sentry.captureException(error, {
       extra: {
         message,
-        threadId: THREAD_ID,
+        threadId: state.threadId,
         assistantId: ASSISTANT_ID,
       },
     });
-    sessionStorage.removeItem("thread_id");
+    state.threadId = null;
     const loadingMessageElement =
       chatMessages.querySelector(".dori-loading-dots");
     if (loadingMessageElement) {
       loadingMessageElement.closest(".dori-message-wrapper").remove();
     }
-    appendMessage("system", uiText.error, chatMessages, botData.bot_image);
+    appendMessage("system", uiText.error, botData.bot_image);
   } finally {
     sendButton.disabled = false;
   }
 }
 
 // Append Products to Chat
-function appendProducts(products, chatMessages, botData) {
-  const productHTML = createProductCarouselInHTML(products, botData);
-  const productContainer = document.createElement("div");
-  productContainer.style.width = "100%";
-  productContainer.style.margin = "12px 0";
-  productContainer.innerHTML = productHTML;
+function appendProducts(
+  products,
+  botData,
+  simpleCallStreamingAPI,
+  simpleAppendMessage
+) {
+  const { messagesContainer: chatMessages } = domElements;
+  const productContainer = createProductListInHTML(
+    products,
+    botData,
+    simpleCallStreamingAPI,
+    simpleAppendMessage
+  );
   chatMessages.appendChild(productContainer);
   chatMessages.scrollTop = chatMessages.scrollHeight;
 }

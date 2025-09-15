@@ -1,6 +1,7 @@
 import { closeChat, openChat } from "../utils/chatUtils.js";
 import { arrowIcon } from "./arrowIcon.js";
 import { chatIcon } from "./chatIcon.js";
+import { domElements } from "../utils/DOMElements.js";
 
 const chatButtonHTML = `
             <span class="olm6i5 JT3_zV _0xLoFW u9KIT8 FCIprz uEg2FS _2Pvyxl">
@@ -18,8 +19,7 @@ const chatButtonHTML = `
             </span>
         `;
 
-export const createChatButton = (customization, botData, elements, uiText , avatarSrc) => {
-  const { popupMessage, chatBox, container, chatMessages , sendButton } = elements;
+export const createChatButton = (customization, botData, uiText, avatarSrc) => {
   const chatButton = document.createElement("button");
   chatButton.id = "dori-chat-button";
   chatButton.setAttribute("aria-label", "Open chat");
@@ -67,28 +67,17 @@ export const createChatButton = (customization, botData, elements, uiText , avat
 
   // Hide popup when chat is opened and mark as interacted
   chatButton.addEventListener("click", () => {
+    const { popupMessage } = domElements;
     popupMessage.classList.remove("show");
     sessionStorage.setItem("chatInteracted", "true");
   });
 
   chatButton.addEventListener("click", () => {
-    // Toggle chat box
+    const { chatBox } = domElements;
     if (chatBox.classList.contains("show")) {
-      closeChat(customization, { chatBox, chatButton, container });
+      closeChat(customization);
     } else {
-      openChat(
-        customization,
-        chatMessages,
-        botData,
-        {
-          chatBox,
-          chatButton,
-          container,
-          sendButton
-        },
-        uiText,
-        avatarSrc
-      );
+      openChat(customization, botData, uiText, avatarSrc);
     }
   });
 

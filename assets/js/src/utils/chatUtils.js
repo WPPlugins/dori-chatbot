@@ -1,12 +1,15 @@
+import { state } from "../state/state.js";
 import { callStreamingApi } from "../api.js";
+import { domElements } from "./DOMElements.js";
+
 // Append Message to Chat
 export function appendMessage(
   sender,
   content,
-  chatMessages,
   bot_image,
   avatarSrc
 ) {
+  const { messagesContainer: chatMessages } = domElements;
   try {
     const messageWrapper = document.createElement("div");
     messageWrapper.classList.add("dori-message-wrapper");
@@ -30,11 +33,52 @@ export function appendMessage(
     } else if (sender === "system") {
       messageElement.classList.add("dori-system-message");
     }
-    // Check if marked.js is loaded
+
+    // Check if we have a repliedProduct and add a similar header component
+    if (state.repliedProduct) {
+      const productHeader = document.createElement("div");
+      productHeader.classList.add("dori-chat-header-new");
+      productHeader.style.display = "flex";
+      productHeader.style.alignItems = "center";
+      productHeader.style.padding = "10px";
+      productHeader.style.backgroundColor = "var(--dori-creamy)";
+      productHeader.style.border = "1px solid var(--dori-product-border)";
+      productHeader.style.borderRadius = "10px";
+      productHeader.style.boxShadow = "0px 4px 8px rgba(0, 0, 0, 0.1)"; // Adding the box shadow
+
+      // Left Section: Image and Title
+      const leftSection = document.createElement("div");
+      leftSection.style.display = "flex";
+      leftSection.style.gap = "5px";
+      leftSection.style.alignItems = "center";
+
+      const productImage = document.createElement("img");
+      productImage.src = state.repliedProduct.image;
+      productImage.alt = "Product Image";
+      productImage.style.width = "40px";
+      productImage.style.height = "40px";
+      productImage.style.borderRadius = "50%";
+
+      const productTitle = document.createElement("h3");
+      productTitle.style.fontSize = "16px";
+      productTitle.style.fontWeight = "bold";
+      productTitle.style.color = "rgb(45, 55, 72)";
+      productTitle.style.margin = "0";
+      productTitle.textContent = state.repliedProduct.name;
+
+      leftSection.appendChild(productImage);
+      leftSection.appendChild(productTitle);
+
+      productHeader.appendChild(leftSection);
+      // Add the product header above the message
+      messageElement.insertBefore(productHeader, messageElement.firstChild);
+    }
+    messageWrapper.appendChild(messageElement);
+    // Check if marked.js is loaded and append the content without overwriting the header
     if (typeof marked !== "undefined") {
       try {
         const htmlContent = marked.parse(content);
-        messageElement.innerHTML = htmlContent;
+        messageElement.innerHTML += htmlContent; // Append content after the product header
       } catch (error) {
         Sentry.captureException(error, {
           extra: {
@@ -42,22 +86,18 @@ export function appendMessage(
             content,
           },
         });
-        messageElement.textContent = content; // Fallback to plain text
+        messageElement.textContent += content; // Fallback to plain text
       }
+    } else {
+      // In case marked.js is not available, append the plain content
+      messageElement.textContent += content;
     }
-    messageWrapper.appendChild(messageElement);
     chatMessages.appendChild(messageWrapper);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 
     return messageElement;
   } catch (error) {
-    Sentry.captureException(error, {
-      extra: {
-        context: "appendMessage",
-        sender,
-        content,
-      },
-    });
+    console.error("Error in appendMessage:", error);
   }
 }
 
@@ -75,8 +115,8 @@ export function removeLastSystemMessage(chatMessages) {
 }
 
 // Close Chat Function
-export function closeChat(customization, elements) {
-  const { chatBox, chatButton, container } = elements;
+export function closeChat(customization) {
+  const { chatBox, chatButton, container } = domElements;
   chatBox.classList.remove("show");
   if (customization.appearance === "sidebar") {
     chatButton.style.right = "0";
@@ -98,13 +138,11 @@ export function closeChat(customization, elements) {
 // Open Chat Function
 export function openChat(
   customization,
-  chatMessages,
   botData,
-  elements,
   uiText,
   avatarSrc
 ) {
-  const { chatBox, chatButton, container, sendButton } = elements;
+  const { chatBox, chatButton, container, messagesContainer: chatMessages } = domElements;
   container.style.pointerEvents = "auto";
   chatBox.style.pointerEvents = "auto";
   chatBox.style.display = "flex";
@@ -125,7 +163,6 @@ export function openChat(
     appendMessage(
       "bot",
       botData.wellcomeMessage,
-      chatMessages,
       botData.bot_image,
       avatarSrc
     );
@@ -139,9 +176,7 @@ export function openChat(
           replies.forEach((reply) => {
             createSuggestedReplyElement(
               reply,
-              chatMessages,
               botData,
-              sendButton,
               uiText,
               avatarSrc
             );
@@ -151,9 +186,7 @@ export function openChat(
         // If parsing fails, treat it as a single reply string
         createSuggestedReplyElement(
           botData.suggestedReply,
-          chatMessages,
           botData,
-          sendButton,
           uiText,
           avatarSrc
         );
@@ -164,14 +197,8 @@ export function openChat(
   }
 }
 
-function createSuggestedReplyElement(
-  replyText,
-  chatMessages,
-  botData,
-  sendButton,
-  uiText,
-  avatarSrc
-) {
+function createSuggestedReplyElement(replyText, botData, uiText, avatarSrc) {
+  const { messagesContainer: chatMessages } = domElements;
   const suggestedReplyElement = document.createElement("div");
   suggestedReplyElement.id = "dori-suggested-reply";
   suggestedReplyElement.textContent = replyText;
@@ -179,7 +206,6 @@ function createSuggestedReplyElement(
     appendMessage(
       "user",
       replyText,
-      chatMessages,
       botData.bot_image,
       avatarSrc
     );
@@ -189,7 +215,7 @@ function createSuggestedReplyElement(
     allSuggestions.forEach((suggestion) => {
       suggestion.style.display = "none";
     });
-    callStreamingApi(replyText, botData, chatMessages, sendButton, uiText);
+    callStreamingApi(replyText, botData, chatMessages, uiText);
   });
   chatMessages.appendChild(suggestedReplyElement);
 }
