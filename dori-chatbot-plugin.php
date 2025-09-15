@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 /*
 Plugin Name: Dori Chatbot
 Description: Dori Chat Bot allows users to integrate a chatbot by simply adding a shortcode to any page.
-Version: 1.0.8
+Version: 1.1.0
 Author: Dori Tech
 Author URI:  https://dori.tech/
 License: GPLv2 or later
@@ -16,7 +16,7 @@ function dori_chatbot_enqueue_scripts() {
     $plugin_dir = plugin_dir_path(__FILE__); // Define plugin directory correctly
 
     // Get modification time for cache busting (ensure files exist first)
-    $chatbot_js_path = $plugin_dir . 'assets/js/chatbot.js';
+    $chatbot_js_path = $plugin_dir . 'assets/js/wrapper.js';
     $marked_js_path = $plugin_dir . 'assets/js/marked.min.js';
 
     $chatbot_js_version = file_exists($chatbot_js_path) ? filemtime($chatbot_js_path) : time();
@@ -34,11 +34,19 @@ function dori_chatbot_enqueue_scripts() {
     // Enqueue your main chatbot script, making sure it depends on marked-js
     wp_enqueue_script(
         'dori-chatbot-script',
-        plugins_url('/assets/js/chatbot.js', __FILE__),
+        plugins_url('/assets/js/wrapper.js', __FILE__),
         array('jquery', 'marked-js'), // Add 'marked-js' as a dependency
         $chatbot_js_version,
         true
     );
+
+    // Add type="module" to the script tag
+    add_filter('script_loader_tag', function($tag, $handle) {
+        if ('dori-chatbot-script' === $handle) {
+            return str_replace('src=', 'type="module" src=', $tag);
+        }
+        return $tag;
+    }, 10, 2);
 
     // Get the user string from the database
     $sharing_id = get_option('dori-chatbot-sharing-id');

@@ -1,0 +1,43 @@
+## Changelog
+
+### 1.1.0
+- Fixed various bugs.
+
+### 1.0.8
+- Added `uninstall.php` file to ensure plugin data is deleted upon uninstallation.
+
+### 1.0.7
+- Removed Google Analytics integration from the plugin code for improved privacy.
+
+### 1.0.6
+- Added official WooCommerce compatibility.
+- Improved chatbot performance on WooCommerce product pages.
+- Optimized response handling for cart-related queries.
+
+### 1.0.5
+- Improved chatbot AI response accuracy.
+- Enhanced compatibility with WooCommerce.
+- Fixed minor JavaScript-related bugs.
+
+### 1.0.4
+- Updated chatbot UI for a better user experience.
+- Added support for multi-language chatbot responses.
+- Optimized API calls to improve response times.
+
+### 1.0.3
+- Fixed CSS styling issues affecting certain WordPress themes.
+- Improved chatbot conversation handling.
+- Resolved PHP notices appearing in debug mode.
+
+### 1.0.2
+- Fixed chatbot display issues on mobile devices.
+- Enhanced error handling for API failures.
+- Minor performance improvements.
+
+### 1.0.1
+- Fixed a bug that prevented chatbot settings from saving properly.
+- Added better logging mechanisms for debugging.
+- Minor UI adjustments.
+
+### 1.0
+- Initial release of the **Dori Virtual Seller** plugin.
