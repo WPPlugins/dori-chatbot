@@ -1,4 +1,32 @@
 (async function() {
+    // Add Google Tag Manager initialization at the start of the IIFE
+    function initGoogleTagManager() {
+        // Add GTM script to head
+        (function(w,d,s,l,i){
+            w[l]=w[l]||[];
+            w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});
+            var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
+            j.async=true;
+            j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+            f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-KDZ57RV9');
+
+        // Add GTM noscript iframe to body
+        const noscript = document.createElement('noscript');
+        const iframe = document.createElement('iframe');
+        iframe.src = 'https://www.googletagmanager.com/ns.html?id=GTM-KDZ57RV9';
+        iframe.height = '0';
+        iframe.width = '0';
+        iframe.style.display = 'none';
+        iframe.style.visibility = 'hidden';
+        noscript.appendChild(iframe);
+        document.body.insertBefore(noscript, document.body.firstChild);
+    }
+
+    // Initialize Google Tag Manager before other operations
+    initGoogleTagManager();
+
     // Add Sentry initialization at the start of the IIFE
     function initSentry() {
         const script = document.createElement('script');
@@ -159,7 +187,6 @@
                     bottom_spacing: 20
                 }
             };
-
             
             style.textContent = `
                 :root {
@@ -182,6 +209,71 @@
                     --dori-powered-by-bg: ${customization.theme === 'light' ? '#eeeaeb' : '#1F2937'};
                     --dori-powered-by-text: ${customization.theme === 'light' ? '#666' : 'gray'};
                 }
+
+                /* Sidebar Button Styles */
+                .BXKCcR {
+                    background-color: var(--dori-primary-color);
+                    border: none;
+                    border-radius: 50%;
+                    width: 48px;
+                    height: 48px;
+                    cursor: pointer;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+                    transition: background-color 0.3s ease;
+                }
+
+                .BXKCcR svg {
+                    transform-origin: 100% 75%;
+                }
+
+                @keyframes buttonRotate {
+                    0% { transform: rotate(0deg); }
+                    50% { transform: rotate(20deg); }
+                    100% { transform: rotate(0deg); }
+                }
+
+                @keyframes starScale {
+                    0% { transform: scale(1); }
+                    50% { transform: scale(0.7); }
+                    100% { transform: scale(1); }
+                }
+
+                @keyframes initialLoad {
+                    0% { transform: rotate(20deg); }
+                    50% { transform: rotate(0deg); }
+                    75% { transform: rotate(10deg); }
+                    100% { transform: rotate(0deg); }
+                }
+
+                .BXKCcR:hover {
+                    background-color: var(--dori-hover-color);
+                }
+
+                .BXKCcR:hover svg {
+                    animation: buttonRotate 1.2s ease;
+                }
+
+                .BXKCcR:hover path:last-child {
+                    animation: starScale 1.2s ease 1.2s;  /* Start after button rotation completes */
+                }
+
+                .BXKCcR.initial-load svg {
+                    animation: initialLoad 2s ease;
+                }
+
+                .BXKCcR.initial-load path:last-child {
+                    animation: starScale 2s ease 2s;  /* Start after initial rotation completes */
+                }
+
+                .olm6i5 {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
                 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
 
                 /* Chat Widget Container */
@@ -225,29 +317,36 @@
 
                 /* Chat Box Styles */
                 #dori-chat-box {
-                    width: 360px;
-                    height: 65vh;
-                    max-height: 600px;
-                    min-height: 350px;
-                    border-radius: 16px;
+                    width: ${customization.appearance === 'sidebar' ? '400px' : '360px'};
+                    height: ${customization.appearance === 'sidebar' ? '100vh' : '65vh'};
+                    max-height: ${customization.appearance === 'sidebar' ? 'none' : '600px'};
+                    min-height: ${customization.appearance === 'sidebar' ? '100vh' : '350px'};
+                    border-radius: ${customization.appearance === 'sidebar' ? '0' : '16px'};
                     background-color: var(--dori-creamy);
                     color: var(--dori-text-color);
                     box-shadow: ${customization.theme === 'light' ? 
-                        '0 6px 20px rgba(0,0,0,0.1)' : 
-                        '0 8px 24px rgba(0,0,0,0.4)'};
-                    display: flex;
+                        'rgba(0,0,0,0.1) 0 6px 20px' : 
+                        'rgba(0,0,0,0.4) 0 8px 24px'};
+                    display: none; /* Initially hidden */
                     flex-direction: column;
                     overflow: hidden;
                     opacity: 0;
-                    transform: translateY(20px);
+                    transform: ${customization.appearance === 'sidebar' ? 'translateX(100%)' : 'translateY(20px)'};
                     transition: opacity 0.3s ease, transform 0.3s ease;
                     position: fixed;
-                    bottom: ${customization.position.bottom_spacing}px;
+                    top: ${customization.appearance === 'sidebar' ? '0' : 'auto'};
+                    bottom: ${customization.appearance === 'sidebar' ? '0' : `${customization.position.bottom_spacing}px`};
+                    right: ${customization.appearance === 'sidebar' ? '0' : 'auto'};
+                    margin: 0;
+                    padding: 0;
+                    z-index: 2147483646;
+                    pointer-events: none; /* Initially no pointer events */
                 }
 
                 #dori-chat-box.show {
                     opacity: 1;
-                    transform: translateY(0);
+                    transform: ${customization.appearance === 'sidebar' ? 'translateX(0)' : 'translateY(0)'};
+                    pointer-events: all; /* Enable pointer events when shown */
                 }
 
                 #dori-chat-header {
@@ -653,19 +752,104 @@
                 /* Responsive Design */
                 @media screen and (max-width: 480px) {
                     #dori-chat-box {
-                        width: 90%;
-                        height: 65vh;
-                        max-height: 600px;
-                        min-height: 350px;
-                        border-radius: 16px;
-                        margin: 0 auto;
-                        left: 0;
-                        right: 0;
+                        width: 100% !important;
+                        height: 100vh !important;
+                        max-height: none !important;
+                        min-height: 100vh !important;
+                        border-radius: 0 !important;
+                        margin: 0 !important;
+                        left: 0 !important;
+                        right: 0 !important;
+                        top: 0 !important;
+                        bottom: 0 !important;
+                        position: fixed !important;
                     }
 
                     #dori-chat-button {
                         width: 50px;
                         height: 50px;
+                    }
+
+                    #dori-chat-widget-container {
+                        width: 100% !important;
+                        height: 100% !important;
+                        right: 0 !important;
+                        left: 0 !important;
+                        top: 0 !important;
+                        bottom: 0 !important;
+                        margin: 0 !important;
+                    }
+                }
+
+                /* Styles for popup message */
+                .dori-popup-message {
+                    position: fixed;
+                    background-color: white;
+                    color: #333;
+                    padding: 12px 16px;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                    font-size: 14px;
+                    max-width: 200px;
+                    z-index: 4;
+                    opacity: 0;
+                    transition: opacity 0.3s ease;
+                    pointer-events: none;
+                    font-family: 'Poppins', sans-serif;
+                    right: 60px;
+                    top: calc(50% - 60px);
+                    transform: translateY(-100%);
+                }
+
+                .dori-popup-message::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -6px;
+                    right: 20px;
+                    width: 0;
+                    height: 0;
+                    border-left: 6px solid transparent;
+                    border-right: 6px solid transparent;
+                    border-top: 6px solid white;
+                }
+
+                .dori-popup-message.show {
+                    opacity: 1;
+                }
+
+                /* Loading Animation Styles */
+                .dori-loading-dots {
+                    display: inline-flex;
+                    gap: 4px;
+                    align-items: center;
+                    height: 24px;
+                }
+
+                .dori-loading-dots span {
+                    width: 6px;
+                    height: 6px;
+                    background-color: ${customization.theme === 'light' ? '#666' : '#fff'};
+                    border-radius: 50%;
+                    animation: loadingDots 1.4s infinite;
+                    opacity: 0.4;
+                }
+
+                .dori-loading-dots span:nth-child(2) {
+                    animation-delay: 0.2s;
+                }
+
+                .dori-loading-dots span:nth-child(3) {
+                    animation-delay: 0.4s;
+                }
+
+                @keyframes loadingDots {
+                    0%, 100% {
+                        opacity: 0.4;
+                        transform: scale(1);
+                    }
+                    50% {
+                        opacity: 1;
+                        transform: scale(1.1);
                     }
                 }
             `;
@@ -694,8 +878,15 @@
             container.id = 'dori-chat-widget-container';
             container.style.direction = isRTL ? 'rtl' : 'ltr';
             container.style.position = 'fixed';
-            container.style.bottom = `${customization.position.bottom_spacing}px`;
-            container.style[customization.position.align] = `${customization.position.side_spacing}px`;
+            container.style.bottom = customization.appearance === 'sidebar' ? '0' : `${customization.position.bottom_spacing}px`;
+            container.style[customization.position.align] = customization.appearance === 'sidebar' ? '0' : `${customization.position.side_spacing}px`;
+            container.style.zIndex = '2147483647';
+            container.style.width = customization.appearance === 'sidebar' ? '400px' : 'auto';
+            container.style.height = customization.appearance === 'sidebar' ? '100%' : 'auto';
+            container.style.right = customization.appearance === 'sidebar' ? '0' : 'auto';
+            container.style.top = customization.appearance === 'sidebar' ? '0' : 'auto';
+            container.style.margin = '0';
+            container.style.padding = '0';
 
             const chatButton = document.createElement('button');
             chatButton.id = 'dori-chat-button';
@@ -724,28 +915,196 @@
                         </svg>
                     </div>
                 `;
+            } else if (customization.appearance === 'sidebar') {
+                chatButton.className = 'BXKCcR r9BRio Md_Vex NN8L-8 heWLCX LyRfpJ VWL_Ot _13ipK_ _5Yd-hZ Uwsb06 Wy3rmK DikYjn uyF88V df4QKn kIgovE zfa-svg-animation-icon _6MANVh EmWJce EvwuKo';
+                chatButton.setAttribute('type', 'button');
+                chatButton.setAttribute('aria-label', 'Fashion Assistant');
+                chatButton.setAttribute('aria-expanded', 'false');
+                chatButton.setAttribute('tabindex', '0');
+                chatButton.setAttribute('aria-haspopup', 'dialog');
+                chatButton.setAttribute('aria-controls', ':rad:');
+                chatButton.style.position = 'fixed';
+                chatButton.style.right = '0px';
+                chatButton.style.top = '50%';
+                chatButton.style.transform = 'translateY(-50%)';
+                chatButton.style.borderRadius = '12px 0 0 12px';
+                chatButton.style.bottom = 'auto';
+                chatButton.style.zIndex = '2147483647';
+                chatButton.style.backgroundColor = 'var(--dori-primary-color)';
+                chatButton.style.cursor = 'pointer';
+                chatButton.style.width = '48px';
+                chatButton.style.height = '48px';
+                chatButton.style.display = 'flex';
+                chatButton.style.alignItems = 'center';
+                chatButton.style.justifyContent = 'center';
+                chatButton.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.15)';
+                chatButton.style.transition = 'right 0.3s ease';
+
+                // Define both icons (chat and arrow)
+                const chatIcon = `
+                    <span class="olm6i5 chat-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0_990_39490)">
+                                <path d="M13.4733 5H21V18.2102L16.14 22V18.2102H6V12.2941" stroke="currentColor" stroke-width="2.03704" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <path d="M10 5.00002C7.74328 5.00002 6.00049 3.25689 6.00049 1C6.00049 3.25689 4.25672 5.00021 2 5.00021C4.25672 5.00021 5.9997 6.74311 5.9997 9C5.9997 6.74311 7.74328 5.00002 10 5.00002Z" stroke="currentColor" stroke-width="2.03704" stroke-linejoin="round"></path>
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_990_39490">
+                                    <rect width="24" height="24"></rect>
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </span>
+                `;
+
+                const arrowIcon = `
+                    <span class="olm6i5 arrow-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 5L16 12L9 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                `;
+
+                // Add styles for different button states
+                const buttonStyles = document.createElement('style');
+                buttonStyles.textContent = `
+                    #dori-chat-button.chat-mode:hover .chat-icon svg {
+                        animation: buttonRotate 1.2s ease;
+                    }
+                    
+                    #dori-chat-button.chat-mode:hover .chat-icon path:last-child {
+                        animation: starScale 1.2s ease 1.2s;
+                    }
+                    
+                    #dori-chat-button.chat-mode.initial-load .chat-icon svg {
+                        animation: initialLoad 2s ease;
+                    }
+                    
+                    #dori-chat-button.chat-mode.initial-load .chat-icon path:last-child {
+                        animation: starScale 2s ease 2s;
+                    }
+
+                    .arrow-icon svg {
+                        animation: none !important;
+                    }
+
+                    .arrow-icon path {
+                        animation: none !important;
+                    }
+                `;
+                document.head.appendChild(buttonStyles);
+
+                // Set initial icon and class
+                chatButton.innerHTML = chatIcon;
+                chatButton.classList.add('chat-mode');
+                
+                // Store icons on the button element for easy access
+                chatButton.dataset.chatIcon = chatIcon;
+                chatButton.dataset.arrowIcon = arrowIcon;
+
+                // Add styles for popup message
+                const popupStyles = document.createElement('style');
+                popupStyles.textContent = `
+                    .dori-popup-message {
+                        position: fixed;
+                        background-color: white;
+                        color: #333;
+                        padding: 12px 16px;
+                        border-radius: 8px;
+                        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                        font-size: 14px;
+                        max-width: 200px;
+                        z-index: 4;
+                        opacity: 0;
+                        transition: opacity 0.3s ease;
+                        pointer-events: none;
+                        font-family: 'Poppins', sans-serif;
+                        right: 20px;
+                        top: calc(50% - 40px);
+                        transform: translateY(-100%);
+                    }
+
+                    .dori-popup-message::after {
+                        content: '';
+                        position: absolute;
+                        bottom: -6px;
+                        right: 20px;
+                        width: 0;
+                        height: 0;
+                        border-left: 6px solid transparent;
+                        border-right: 6px solid transparent;
+                        border-top: 6px solid white;
+                    }
+
+                    .dori-popup-message.show {
+                        opacity: 1;
+                    }
+                `;
+                document.head.appendChild(popupStyles);
+
+                // Create popup message element
+                const popupMessage = document.createElement('div');
+                popupMessage.className = 'dori-popup-message';
+                popupMessage.textContent = uiText.popupMessage || 'Hello! What are you looking for?';
+                document.body.appendChild(popupMessage);
+                
+                // Add the new SVG icon
+                chatButton.innerHTML = `
+                    <span class="olm6i5 JT3_zV _0xLoFW u9KIT8 FCIprz uEg2FS _2Pvyxl">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0_990_39490)">
+                                <path d="M13.4733 5H21V18.2102L16.14 22V18.2102H6V12.2941" stroke="currentColor" stroke-width="2.03704" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <path d="M10 5.00002C7.74328 5.00002 6.00049 3.25689 6.00049 1C6.00049 3.25689 4.25672 5.00021 2 5.00021C4.25672 5.00021 5.9997 6.74311 5.9997 9C5.9997 6.74311 7.74328 5.00002 10 5.00002Z" stroke="currentColor" stroke-width="2.03704" stroke-linejoin="round"></path>
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_990_39490">
+                                    <rect width="24" height="24"></rect>
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </span>
+                `;
+
+                // Add initial load animation with delay
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        chatButton.classList.add('initial-load');
+                        setTimeout(() => {
+                            chatButton.classList.remove('initial-load');
+                            // Show popup message after initial animation only if chat hasn't been opened yet
+                            setTimeout(() => {
+                                if (!chatBox.classList.contains('show') && !sessionStorage.getItem('chatInteracted')) {
+                                    popupMessage.classList.add('show');
+                                }
+                            }, 5000); // Show popup 5 seconds after initial animation
+                        }, 4000);
+                    }, 3000);
+                });
+
+                // Hide popup when chat is opened and mark as interacted
+                chatButton.addEventListener('click', () => {
+                    popupMessage.classList.remove('show');
+                    sessionStorage.setItem('chatInteracted', 'true');
+                });
             } else {
                 chatButton.style.borderRadius = '50%';
                 chatButton.style.width = '60px';
                 chatButton.style.height = '60px';
+                // Use the same new SVG icon for bubble mode
                 chatButton.innerHTML = `
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" 
-                        xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M21 11.5C21.0034 12.8199 20.6951 14.1219 20.1 
-                                15.3C19.3944 16.7118 18.3098 17.8992 16.9674 
-                                18.7293C15.6251 19.5594 14.0782 19.9994 
-                                12.5 20C11.1801 20.0035 9.87812 19.6951 
-                                8.7 19.1L3 21L4.9 15.3C4.30493 14.1219 
-                                3.99656 12.8199 4 11.5C4.00061 9.92179 
-                                4.44061 8.37488 5.27072 7.03258C6.10083 
-                                5.69028 7.28825 4.6056 8.7 3.90003C9.87812 
-                                3.30496 11.1801 2.99659 12.5 3.00003H13C15.0843 
-                                3.11502 17.053 3.99479 18.5291 
-                                5.47089C20.0052 6.94699 20.885 
-                                8.91568 21 11V11.5Z" 
-                            stroke="white" stroke-width="2" 
-                            stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                    <span class="olm6i5">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g clip-path="url(#clip0_990_39490)">
+                                <path d="M13.4733 5H21V18.2102L16.14 22V18.2102H6V12.2941" stroke="currentColor" stroke-width="2.03704" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"></path>
+                                <path d="M10 5.00002C7.74328 5.00002 6.00049 3.25689 6.00049 1C6.00049 3.25689 4.25672 5.00021 2 5.00021C4.25672 5.00021 5.9997 6.74311 5.9997 9C5.9997 6.74311 7.74328 5.00002 10 5.00002Z" stroke="currentColor" stroke-width="2.03704" stroke-linejoin="round"></path>
+                            </g>
+                            <defs>
+                                <clipPath id="clip0_990_39490">
+                                    <rect width="24" height="24"></rect>
+                                </clipPath>
+                            </defs>
+                        </svg>
+                    </span>
                 `;
             }
 
@@ -769,12 +1128,14 @@
             chatBox.style.display = 'none'; // Initially hidden
             chatBox.style.backgroundColor = customization.theme === 'light' ? '#FFFFFF' : '#1A202C';
             chatBox.style.color = customization.theme === 'light' ? '#2D3748' : '#FFFFFF';
-            chatBox.style[customization.position.align] = `${customization.position.side_spacing}px`;
+            if (customization.appearance !== 'sidebar') {
+                chatBox.style[customization.position.align] = `${customization.position.side_spacing}px`;
+            }
             chatBox.style.bottom = `${customization.position.bottom_spacing}px`;
 
             const chatHeader = document.createElement('div');
             chatHeader.id = 'dori-chat-header';
-            
+            chatHeader.style.backgroundColor = customization.appearance === 'sidebar' ? 'var(--dori-creamy)' : 'var(--dori-primary-color)';
             chatHeader.innerHTML = `<span>${uiText.chatWithUs}</span>`;
 
             const closeButton = document.createElement('button');
@@ -838,7 +1199,18 @@
 
 
             // Event Listeners
-            chatButton.addEventListener('click', openChat);
+            chatButton.addEventListener('click', () => {
+                if (customization.appearance === 'sidebar') {
+                    // Toggle chat box
+                    if (chatBox.classList.contains('show')) {
+                        closeChat();
+                    } else {
+                        openChat();
+                    }
+                } else {
+                    openChat();
+                }
+            });
             closeButton.addEventListener('click', closeChat);
             sendButton.addEventListener('click', sendMessage);
             chatInput.addEventListener('keypress', (e) => {
@@ -849,19 +1221,35 @@
 
             // Open Chat Function
             function openChat() {
-                chatBox.classList.add('show');
                 chatBox.style.display = 'flex';
+                // Use requestAnimationFrame to ensure display: flex is applied before adding show class
+                requestAnimationFrame(() => {
+                    chatBox.classList.add('show');
+                    if (customization.appearance === 'sidebar') {
+                        // Move button to left side of chat box and change icon
+                        chatButton.style.right = '400px'; // Match chat box width
+                        chatButton.innerHTML = chatButton.dataset.arrowIcon;
+                        chatButton.classList.remove('chat-mode'); // Remove chat mode class
+                        chatButton.setAttribute('aria-label', 'Close chat');
+                    }
+                });
                 chatBox.setAttribute('aria-hidden', 'false');
-                chatButton.style.display = 'none';
-                chatInput.focus();
+                if (customization.appearance !== 'sidebar') {
+                    chatButton.style.display = 'none';
+                }
                 
                 // Track chat open event
                 analytics.trackChat('open');
                 
-                // Ensure chat box appears on the correct side
-                chatBox.style[customization.position.align] = `${customization.position.side_spacing}px`;
-                // Reset the opposite side position
-                chatBox.style[customization.position.align === 'left' ? 'right' : 'left'] = 'auto';
+                // Handle positioning based on appearance mode
+                if (customization.appearance === 'sidebar') {
+                    document.body.style.overflow = 'hidden'; // Prevent body scroll when sidebar is open
+                } else {
+                    // Ensure chat box appears on the correct side
+                    chatBox.style[customization.position.align] = `${customization.position.side_spacing}px`;
+                    // Reset the opposite side position
+                    chatBox.style[customization.position.align === 'left' ? 'right' : 'left'] = 'auto';
+                }
                 
                 if (chatMessages.childElementCount === 0) {
                     appendMessage('bot', botData.wellcomeMessage);
@@ -912,9 +1300,25 @@
             // Close Chat Function
             function closeChat() {
                 chatBox.classList.remove('show');
-                chatBox.style.display = 'none';
+                if (customization.appearance === 'sidebar') {
+                    // Move button back to right side and restore chat icon
+                    chatButton.style.right = '0';
+                    chatButton.innerHTML = chatButton.dataset.chatIcon;
+                    chatButton.classList.add('chat-mode'); // Add chat mode class back
+                    chatButton.setAttribute('aria-label', 'Open chat');
+                }
+                setTimeout(() => {
+                    chatBox.style.display = 'none';
+                    if (customization.appearance === 'sidebar') {
+                        document.body.style.overflow = ''; // Restore body scroll
+                    }
+                }, 300); // Match the transition duration
                 chatBox.setAttribute('aria-hidden', 'true');
-                chatButton.style.display = 'flex';
+                if (customization.appearance !== 'sidebar') {
+                    requestAnimationFrame(() => {
+                        chatButton.style.display = 'flex';
+                    });
+                }
                 
                 // Track chat close event
                 analytics.trackChat('close');
@@ -1073,7 +1477,7 @@
             async function callApi(message) {
                 try {
                     sendButton.disabled = true;
-                    appendMessage('system', uiText.typing);
+                    const loadingMessage = appendMessage('bot', '<div class="dori-loading-dots"><span></span><span></span><span></span></div>');
 
                     // Track API call start
                     analytics.trackChat('api_call_start');
@@ -1143,7 +1547,13 @@
                                     } else if (parsed.text) {
                                         fullMessage += parsed.text; // Accumulate the full message
                                         if (!currentBotMessage) {
-                                            currentBotMessage = appendMessage('bot', fullMessage);
+                                            // Update the loading message instead of creating a new one
+                                            const loadingElement = loadingMessage.querySelector('.dori-loading-dots');
+                                            if (loadingElement) {
+                                                loadingElement.remove();
+                                            }
+                                            loadingMessage.innerHTML = fullMessage;
+                                            currentBotMessage = loadingMessage;
                                         } else {
                                             updateLastAssistantMessage(fullMessage);
                                         }
@@ -1168,7 +1578,13 @@
                                     } else if (parsed.text) {
                                         fullMessage += parsed.text; // Accumulate the full message
                                         if (!currentBotMessage) {
-                                            currentBotMessage = appendMessage('bot', fullMessage);
+                                            // Update the loading message instead of creating a new one
+                                            const loadingElement = loadingMessage.querySelector('.dori-loading-dots');
+                                            if (loadingElement) {
+                                                loadingElement.remove();
+                                            }
+                                            loadingMessage.innerHTML = fullMessage;
+                                            currentBotMessage = loadingMessage;
                                         } else {
                                             updateLastAssistantMessage(fullMessage);
                                         }
@@ -1184,8 +1600,7 @@
                         }
                     }
 
-                    // Remove the 'typing' message after completion
-                    removeLastSystemMessage();
+                    // Don't remove the loading message anymore since we reused it
                     currentBotMessage = null; // Reset for the next message
 
                     // Track API call success
@@ -1202,7 +1617,10 @@
                         }
                     });
                     sessionStorage.removeItem('thread_id');
-                    removeLastSystemMessage();
+                    const loadingMessageElement = chatMessages.querySelector('.dori-loading-dots');
+                    if (loadingMessageElement) {
+                        loadingMessageElement.closest('.dori-message-wrapper').remove();
+                    }
                     appendMessage('system', uiText.error);
                     
                     // Track API call error
