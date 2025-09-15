@@ -79,14 +79,15 @@ export function createProductListInHTML(products, botData, simpleCallStreamingAP
     const existingShowMoreButton = document.querySelector("#show-more-button");
     existingShowMoreButton?.remove();
 
-    const productHTML = `
+    const productHTML = products.length > 0 ? `
       <div style="background: var(--dori-message-bg-bot); padding: 16px; border-top: 1px solid var(--dori-product-border);">
         <div id="product-list" style="display: flex; flex-direction: column; gap: 16px;">
           ${products.map((product, index) => createProductCard(product, index, botData)).join("")}
-          ${products?.length > 0 ? `<button id="show-more-button" style="background-color: var(--dori-primary-color); color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; align-self: center;">${getLanguageConfig(botData.country).translations.showMore}</button>` : ''}
+          <button id="show-more-button" style="background-color: var(--dori-primary-color); color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; align-self: center;">${getLanguageConfig(botData.country).translations.showMore}</button>
         </div>
       </div>
-    `;
+    ` : '';
+
 
     const container = document.createElement("div");
     container.style.width = "100%";
