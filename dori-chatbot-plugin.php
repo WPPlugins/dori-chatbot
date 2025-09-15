@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 /*
 Plugin Name: Dori Chatbot
 Description: Dori Chat Bot allows users to integrate a chatbot by simply adding a shortcode to any page.
-Version: 1.1.2
+Version: 1.1.3
 Author: Dori Tech
 Author URI:  https://dori.tech/
 License: GPLv2 or later
@@ -12,17 +12,16 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
 
 function dori_chatbot_enqueue_scripts() {
+    $plugin_dir = plugin_dir_path(__FILE__);
 
-    $plugin_dir = plugin_dir_path(__FILE__); // Define plugin directory correctly
-
-    // Get modification time for cache busting (ensure files exist first)
+    // Get modification time for cache busting
     $chatbot_js_path = $plugin_dir . 'assets/js/wrapper.js';
     $marked_js_path = $plugin_dir . 'assets/js/marked.min.js';
 
     $chatbot_js_version = file_exists($chatbot_js_path) ? filemtime($chatbot_js_path) : time();
     $marked_js_version = file_exists($marked_js_path) ? filemtime($marked_js_path) : time();
 
-    // Enqueue marked.min.js from your plugin directory
+    // Enqueue marked.min.js - keep as regular script
     wp_enqueue_script(
         'marked-js',
         plugins_url('/assets/js/marked.min.js', __FILE__),
@@ -31,22 +30,20 @@ function dori_chatbot_enqueue_scripts() {
         true
     );
 
-    // Enqueue your main chatbot script, making sure it depends on marked-js
-    wp_enqueue_script(
+    // Enqueue wrapper.js as module - IMPORTANT: NO DEPENDENCIES HERE!
+    wp_register_script(
         'dori-chatbot-script',
         plugins_url('/assets/js/wrapper.js', __FILE__),
-        array('jquery', 'marked-js'), // Add 'marked-js' as a dependency
+        array(), // Remove dependencies from here
         $chatbot_js_version,
         true
     );
-
-    // Add type="module" to the script tag
-    add_filter('script_loader_tag', function($tag, $handle) {
-        if ('dori-chatbot-script' === $handle) {
-            return str_replace('src=', 'type="module" src=', $tag);
-        }
-        return $tag;
-    }, 10, 2);
+    
+    // Add type="module" attribute using wp_script_add_data (cleaner approach)
+    wp_script_add_data('dori-chatbot-script', 'type', 'module');
+    
+    // Now enqueue the script
+    wp_enqueue_script('dori-chatbot-script');
 
     // Get the user string from the database
     $sharing_id = get_option('dori-chatbot-sharing-id');
@@ -54,10 +51,23 @@ function dori_chatbot_enqueue_scripts() {
     // Pass the user string and plugin URL to JavaScript
     wp_localize_script('dori-chatbot-script', 'chatbotData', array(
         'sharingID' => esc_js($sharing_id),
-        'pluginUrl' => plugins_url('/', __FILE__), // Passing the plugin directory URL
+        'pluginUrl' => plugins_url('/', __FILE__),
+        'markedUrl' => plugins_url('/assets/js/marked.min.js', __FILE__), // Add the URL to marked.js
     ));
 }
 add_action('wp_enqueue_scripts', 'dori_chatbot_enqueue_scripts');
+
+// As a fallback, also add the filter approach
+function dori_chatbot_script_tag_fix($tag, $handle, $src) {
+    if ('dori-chatbot-script' === $handle) {
+        // Remove any existing type attribute first
+        $tag = preg_replace('/ type=([\'"])[^\'"]*\1/', '', $tag);
+        // Add module type
+        $tag = str_replace(' src=', ' type="module" src=', $tag);
+    }
+    return $tag;
+}
+add_filter('script_loader_tag', 'dori_chatbot_script_tag_fix', 10, 3);
 
 function dori_chatbot_shortcode() {
     return '<div id="chat-widget-container"></div>';

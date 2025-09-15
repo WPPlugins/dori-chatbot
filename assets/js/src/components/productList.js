@@ -2,6 +2,7 @@ import { state } from "../state/state.js";
 import { urls } from "../utils/urls.js";
 import { addUTMToChatWidgetUrl } from "../utils/utm.js";
 import { createReplyComponent } from "./replyComponent.js";
+import { getLanguageConfig } from "../utils/i18n.js";
 
 // Helper functions
 function formatPrice(price, currency, isRTL) {
@@ -12,6 +13,10 @@ function formatPrice(price, currency, isRTL) {
 }
 
 function createProductCard(product, index, botData) {
+  // Get language configuration based on country
+  const langConfig = getLanguageConfig(botData.country);
+  const translations = langConfig.translations;
+  
   return `
     <div class="product-card" data-product-index='${index}' style="border: 1px solid var(--dori-product-border); background: var(--dori-product-bg); border-radius: 8px; box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px; padding: 16px; display: flex; flex-direction: column;">
       <div style="position: relative; display: flex; gap: 16px;">
@@ -35,8 +40,8 @@ function createProductCard(product, index, botData) {
       <div style="font-size: 14px; color: var(--dori-text-color); margin-top: 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; direction: ${botData.texts.isRTL ? "rtl" : "ltr"}">${product.description}</div>
 
       <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: center;">
-        <button id="ask-about-this" data-id='${product.id}' style="background-color: var(--dori-primary-color); color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">Ask About This</button>
-        <button id="view-similar" data-id='${product.id}' style="background-color: var(--dori-primary-color); color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">View Similar</button>
+        <button id="ask-about-this" data-id='${product.id}' style="background-color: var(--dori-primary-color); color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">${translations.askAboutThis}</button>
+        <button id="view-similar" data-id='${product.id}' style="background-color: var(--dori-primary-color); color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">${translations.viewSimilar}</button>
       </div>
     </div>
   `;
@@ -78,7 +83,7 @@ export function createProductListInHTML(products, botData, simpleCallStreamingAP
       <div style="background: var(--dori-message-bg-bot); padding: 16px; border-top: 1px solid var(--dori-product-border);">
         <div id="product-list" style="display: flex; flex-direction: column; gap: 16px;">
           ${products.map((product, index) => createProductCard(product, index, botData)).join("")}
-          ${products?.length > 0 ? '<button id="show-more-button" style="background-color: var(--dori-primary-color); color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; align-self: center;">Show More</button>' : ''}
+          ${products?.length > 0 ? `<button id="show-more-button" style="background-color: var(--dori-primary-color); color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; align-self: center;">${getLanguageConfig(botData.country).translations.showMore}</button>` : ''}
         </div>
       </div>
     `;
@@ -97,9 +102,10 @@ export function createProductListInHTML(products, botData, simpleCallStreamingAP
       const currentProduct = products[index];
 
       if (target.id === "view-similar") {
-        const message = `Show similar products to ${currentProduct.name}`;
+        const translations = getLanguageConfig(botData.country).translations;
+        const message = translations.showSimilarProductsTo.replace('{name}', currentProduct.name);
         simpleAppendMessage("user", message);
-        simpleCallStreamingAPI(`Show similar product to ${currentProduct.id}`);
+        simpleCallStreamingAPI(translations.showSimilarProductCommand.replace('{id}', currentProduct.id));
       } else if (target.id === "ask-about-this") {
         state.repliedProduct = currentProduct;
         createReplyComponent(currentProduct);
@@ -111,7 +117,8 @@ export function createProductListInHTML(products, botData, simpleCallStreamingAP
     const showMoreButton = container.querySelector("#show-more-button");
     if (showMoreButton) {
       showMoreButton.addEventListener("click", () => {
-        const message = "Show more of current results";
+        const translations = getLanguageConfig(botData.country).translations;
+        const message = translations.showMoreResults;
         simpleAppendMessage("user", message);
         simpleCallStreamingAPI(message);
       });

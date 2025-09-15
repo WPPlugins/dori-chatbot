@@ -2,6 +2,7 @@ export const createContainer = (isRTL, customization) => {
   const container = document.createElement("div");
   container.id = "dori-chat-widget-container";
   container.style.direction = isRTL ? "rtl" : "ltr";
+  container.setAttribute("lang", isRTL ? "fa" : "en");
   container.style.position = "fixed";
   container.style.bottom = "0";
   container.style[customization.position.align] = "0";

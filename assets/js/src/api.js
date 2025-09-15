@@ -49,6 +49,7 @@ export async function callStreamingApi(message, botData, uiText) {
         const requestBody = {
           assistant_id: ASSISTANT_ID,
           thread_id: state.threadId,
+          src: window.location.href,
           message: message,
         };
 

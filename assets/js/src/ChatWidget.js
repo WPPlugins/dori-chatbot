@@ -15,7 +15,7 @@ import { addViewportMeta, injectStyles } from "./utils/domUtils.js";
 import { markDownParser } from "./utils/markDownParser.js";
 
 import { sendMessage } from "./api.js";
-import { domElements } from "./utils/DOMElements.js";
+import { getLanguageConfig } from "./utils/i18n.js";
 
 export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   addViewportMeta();
@@ -34,8 +34,15 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
     },
   };
 
-  const uiText = botData.texts;
-  const isRTL = botData.texts.isRTL ?? false; // Default to true if not specified
+  // Get language configuration based on country
+  const langConfig = getLanguageConfig(botData.country);
+  const isRTL = langConfig.isRTL;
+  
+  // Use translations from language config
+  const uiText = {
+    ...langConfig.translations,
+    isRTL: isRTL
+  };
 
   // Inject Styles
   injectStyles(customizedStyle(customization));

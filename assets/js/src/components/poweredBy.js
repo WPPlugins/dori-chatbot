@@ -16,9 +16,11 @@ export const createPoweredBy = (customization, botData) => {
   poweredByLink.style.justifyContent = "center";
   poweredByLink.innerHTML = `<span style="color: ${
     customization.theme === "light" ? "#666" : "#9CA3AF"
-  }">Powered by</span>&nbsp;&nbsp;<img src=${botData.logo_url} width="${
-    botData.country === "iran" ? 60 : 36
-  }" height="18" alt="${botData.logo_alt}">`;
+  }">Powered by</span>&nbsp;&nbsp;<img src=${
+    botData.logo_url
+  } width="${botData.country === "iran" ? 60 : 36}" height="18" alt="${
+    botData.logo_alt
+  }">`;
 
   poweredBy.appendChild(poweredByLink);
 
