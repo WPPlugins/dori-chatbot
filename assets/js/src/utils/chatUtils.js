@@ -80,12 +80,14 @@ export function appendMessage(
         const htmlContent = marked.parse(content);
         messageElement.innerHTML += htmlContent; // Append content after the product header
       } catch (error) {
-        Sentry.captureException(error, {
-          extra: {
-            context: "Markdown parsing",
-            content,
-          },
-        });
+        if (window.Sentry && window.Sentry.captureException) {
+          Sentry.captureException(error, {
+            extra: {
+              context: "Markdown parsing",
+              content,
+            },
+          });
+        }
         messageElement.textContent += content; // Fallback to plain text
       }
     } else {
@@ -101,9 +103,27 @@ export function appendMessage(
   }
 }
 
-// Remove Last System Message
+// Remove Last Three Messages (previous bot message + user message + current bot response)
 export function removeLastSystemMessage(chatMessages) {
-  const messages = chatMessages.querySelectorAll(".dori-system-message");
+  const allMessages = chatMessages.querySelectorAll(".dori-message-wrapper");
+  
+  // Remove the last three messages (previous bot + user's message + current bot's response)
+  for (let i = 0; i < 3 && allMessages.length > 0; i++) {
+    const lastMessage = allMessages[allMessages.length - 1 - i];
+    if (lastMessage) {
+      if (lastMessage.parentNode === chatMessages) {
+        chatMessages.removeChild(lastMessage);
+      } else {
+        lastMessage.remove();
+      }
+    }
+  }
+}
+
+
+// Remove Last Bot Message
+export function removeLastBotMessage(chatMessages) {
+  const messages = chatMessages.querySelectorAll(".dori-bot-message-wrapper");
   if (messages.length > 0) {
     const lastMessage = messages[messages.length - 1];
     if (lastMessage.parentNode === chatMessages) {
@@ -113,7 +133,6 @@ export function removeLastSystemMessage(chatMessages) {
     }
   }
 }
-
 // Close Chat Function
 export function closeChat(customization) {
   const { chatBox, chatButton, container } = domElements;
@@ -215,7 +234,7 @@ function createSuggestedReplyElement(replyText, botData, uiText, avatarSrc) {
     allSuggestions.forEach((suggestion) => {
       suggestion.style.display = "none";
     });
-    callStreamingApi(replyText, botData, chatMessages, uiText);
+    callStreamingApi(replyText, botData, uiText);
   });
   chatMessages.appendChild(suggestedReplyElement);
 }

@@ -375,7 +375,6 @@ export const customizedStyle = (customization) => `
             color: var(--dori-message-text-bot);
             align-self: center;
             border-radius: 12px;
-            font-style: italic;
             padding: 8px 12px;
         }
 

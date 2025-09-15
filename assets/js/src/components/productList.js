@@ -17,14 +17,18 @@ function createProductCard(product, index, botData) {
   const langConfig = getLanguageConfig(botData.country);
   const translations = langConfig.translations;
   
+  // Check if description needs truncation (assuming more than 100 characters needs truncation)
+  const needsTruncation = product.description.length > 100;
+  const truncatedDescription = needsTruncation ? product.description.substring(0, 100) : product.description;
+  
   return `
     <div class="product-card" data-product-index='${index}' style="border: 1px solid var(--dori-product-border); background: var(--dori-product-bg); border-radius: 8px; box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px; padding: 16px; display: flex; flex-direction: column;">
       <div style="position: relative; display: flex; gap: 16px;">
         <a href="${addUTMToChatWidgetUrl(product.url)}" target="_blank" rel="noopener noreferrer" style="position: relative; display: inline-block;">
           <img src="${product.image}" alt="${product.name}" style="object-fit: cover; width: 60px; height: 60px; border-radius: 8px;">
-          <svg style="position: absolute; top: 2px; right: 2px; color: var(--dori-primary-color);" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg style="position: absolute; top: 2px; right: 2px; background-color: var(--dori-primary-color); color: white; padding: 2px; border-radius: 3px;" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <g id="Interface / External_Link">
-              <path id="Vector" d="M10.0002 5H8.2002C7.08009 5 6.51962 5 6.0918 5.21799C5.71547 5.40973 5.40973 5.71547 5.21799 6.0918C5 6.51962 5 7.08009 5 8.2002V15.8002C5 16.9203 5 17.4801 5.21799 17.9079C5.40973 18.2842 5.71547 18.5905 6.0918 18.7822C6.5192 19 7.07899 19 8.19691 19H15.8031C16.921 19 17.48 19 17.9074 18.7822C18.2837 18.5905 18.5905 18.2839 18.7822 17.9076C19 17.4802 19 16.921 19 15.8031V14M20 9V4M20 4H15M20 4L13 11" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path id="Vector" d="M10.0002 5H8.2002C7.08009 5 6.51962 5 6.0918 5.21799C5.71547 5.40973 5.40973 5.71547 5.21799 6.0918C5 6.51962 5 7.08009 5 8.2002V15.8002C5 16.9203 5 17.4801 5.21799 17.9079C5.40973 18.2842 5.71547 18.5905 6.0918 18.7822C6.5192 19 7.07899 19 8.19691 19H15.8031C16.921 19 17.48 19 17.9074 18.7822C18.2837 18.5905 18.5905 18.2839 18.7822 17.9076C19 17.4802 19 16.921 19 15.8031V14M20 9V4M20 4H15M20 4L13 11" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </g>
           </svg>
         </a>
@@ -37,11 +41,17 @@ function createProductCard(product, index, botData) {
         </div>
       </div>
 
-      <div style="font-size: 14px; color: var(--dori-text-color); margin-top: 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; direction: ${botData.texts.isRTL ? "rtl" : "ltr"}">${product.description}</div>
+      <div style="margin-top: 8px;">
+        <div class="product-description" style="font-size: 14px; color: var(--dori-text-color); direction: ${botData.texts.isRTL ? "rtl" : "ltr"}">
+          ${needsTruncation 
+            ? truncatedDescription + '... <span class="expand-description-btn" style="color: var(--dori-primary-color); cursor: pointer; text-decoration: underline; font-size: 12px;">' + (translations.showMore || 'Show more') + '</span>'
+            : product.description}
+        </div>
+      </div>
 
       <div style="display: flex; gap: 8px; margin-top: 16px; justify-content: center;">
-        <button id="ask-about-this" data-id='${product.id}' style="background-color: var(--dori-primary-color); color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">${translations.askAboutThis}</button>
-        <button id="view-similar" data-id='${product.id}' style="background-color: var(--dori-primary-color); color: white; padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px;">${translations.viewSimilar}</button>
+        <button id="ask-about-this" data-id='${product.id}' style="background: transparent; color: var(--dori-primary-color); border: 1px solid var(--dori-primary-color); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">${translations.askAboutThis}</button>
+        <button id="view-similar" data-id='${product.id}' style="background: transparent; color: var(--dori-primary-color); border: 1px solid var(--dori-primary-color); padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;">${translations.viewSimilar}</button>
       </div>
     </div>
   `;
@@ -73,6 +83,36 @@ async function trackProductClick(product, botData) {
   }
 }
 
+function handleExpandCollapseDescription(event, products, botData) {
+  const expandBtn = event.target.closest('.expand-description-btn');
+  if (expandBtn) {
+    const productCard = expandBtn.closest('.product-card');
+    if (!productCard) return true;
+    const index = productCard.getAttribute('data-product-index');
+    const currentProduct = products[index];
+    const descriptionElement = productCard.querySelector('.product-description');
+    if (!descriptionElement) {
+      console.warn('Description element not found');
+      return true;
+    }
+    const translations = getLanguageConfig(botData.country).translations;
+    if (descriptionElement.textContent.includes('...')) {
+      // Expand the description
+      descriptionElement.textContent = currentProduct.description;
+      expandBtn.textContent = translations.showLess || 'Show less';
+    } else {
+      // Collapse the description
+      const truncatedDescription = currentProduct.description.length > 100 
+        ? currentProduct.description.substring(0, 100) + '...' 
+        : currentProduct.description;
+      descriptionElement.textContent = truncatedDescription;
+      expandBtn.textContent = translations.showMore || 'Show more';
+    }
+    return true;
+  }
+  return false;
+}
+
 export function createProductListInHTML(products, botData, simpleCallStreamingAPI, simpleAppendMessage) {
   try {
     // Remove existing show more button
@@ -95,23 +135,30 @@ export function createProductListInHTML(products, botData, simpleCallStreamingAP
     container.innerHTML = productHTML;
 
     container.addEventListener("click", async (event) => {
-      const target = event.target;
-      const productCard = target.closest(".product-card");
-      if (!productCard) return;
+      try {
+        // Use the new handler for expand/collapse
+        if (handleExpandCollapseDescription(event, products, botData)) return;
 
-      const index = productCard.getAttribute("data-product-index");
-      const currentProduct = products[index];
+        const target = event.target;
+        const productCard = target.closest(".product-card");
+        if (!productCard) return;
 
-      if (target.id === "view-similar") {
-        const translations = getLanguageConfig(botData.country).translations;
-        const message = translations.showSimilarProductsTo.replace('{name}', currentProduct.name);
-        simpleAppendMessage("user", message);
-        simpleCallStreamingAPI(translations.showSimilarProductCommand.replace('{id}', currentProduct.id));
-      } else if (target.id === "ask-about-this") {
-        state.repliedProduct = currentProduct;
-        createReplyComponent(currentProduct);
-      } else if (target.closest("a")) {
-        await trackProductClick(currentProduct, botData);
+        const index = productCard.getAttribute("data-product-index");
+        const currentProduct = products[index];
+
+        if (target.id === "view-similar") {
+          const translations = getLanguageConfig(botData.country).translations;
+          const message = translations.showSimilarProductsTo.replace('{name}', currentProduct.name);
+          simpleAppendMessage("user", message);
+          simpleCallStreamingAPI(translations.showSimilarProductCommand.replace('{id}', currentProduct.id));
+        } else if (target.id === "ask-about-this") {
+          state.repliedProduct = currentProduct;
+          createReplyComponent(currentProduct);
+        } else if (target.closest("a")) {
+          await trackProductClick(currentProduct, botData);
+        }
+      } catch (error) {
+        console.error('Error in product list click handler:', error);
       }
     });
 

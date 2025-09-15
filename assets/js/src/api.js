@@ -1,17 +1,30 @@
 import { createProductListInHTML } from "./components/productList.js";
 import { state } from "./state/state.js";
-import { removeLastSystemMessage, appendMessage } from "./utils/chatUtils.js";
+import { removeLastSystemMessage, appendMessage, removeLastBotMessage } from "./utils/chatUtils.js";
 import { urls } from "./utils/urls.js";
 import { domElements } from "./utils/DOMElements.js";
 import { createLoadingDots } from "./components/loadingDots.js"; // Add this import at the top
 
 // Send Message Function
 export function sendMessage(botData, uiText) {
-  const { chatInput, sendButton } = domElements;
+  const {
+    chatInput,
+    sendButton,
+    messagesContainer: chatMessages,
+  } = domElements;
   const message = chatInput.value.trim();
   if (message) {
     appendMessage("user", message, botData.bot_image);
     chatInput.value = "";
+
+    // Hide all suggested replies when user sends a manual message
+    const allSuggestions = chatMessages.querySelectorAll(
+      "#dori-suggested-reply"
+    );
+    allSuggestions.forEach((suggestion) => {
+      suggestion.style.display = "none";
+    });
+
     // Disable button after sending
     sendButton.disabled = true;
     callStreamingApi(message, botData, uiText);
@@ -21,11 +34,11 @@ export function sendMessage(botData, uiText) {
 // Call API Function with Streaming
 export async function callStreamingApi(message, botData, uiText) {
   const { messagesContainer: chatMessages, sendButton } = domElements;
-  
+
   // Set request in progress
   state.isRequestInProgress = true;
   sendButton.disabled = true;
-  
+
   // Chat Functionality
   const API_URL = botData.route + urls.streamChat;
   const ASSISTANT_ID = botData.assistant_id;
@@ -37,7 +50,7 @@ export async function callStreamingApi(message, botData, uiText) {
         `this message is replied to product with id ${state.repliedProduct.id}:` +
         message;
     }
-    domElements.closeProductHeader?.click()
+    domElements.closeProductHeader?.click();
     state.repliedProduct = null;
     const delay = 1000; // Delay in milliseconds
     const retryCount = 3; // Number of retries
@@ -75,17 +88,37 @@ export async function callStreamingApi(message, botData, uiText) {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(attempt === 1 ? requestBody : {...requestBody, is_retry_attempt:true}),
+          body: JSON.stringify(
+            attempt === 1
+              ? requestBody
+              : { ...requestBody, is_retry_attempt: true }
+          ),
         });
 
         // Handle 429 error specifically
         if (response.status === 429) {
           removeLastSystemMessage(chatMessages);
           appendMessage(
-            "system",
-            `⚠️ ${
+            "bot",
+            `${
               uiText.rateLimitError ||
               "You have exceeded the rate limit. Please wait at least 24 hours before trying again."
+            }`,
+            botData.bot_image
+          );
+          return;
+        }
+
+        if (response.status === 402) {
+          removeLastSystemMessage(chatMessages);
+          appendMessage(
+            "bot",
+            `${
+              uiText.paymentRequired ||
+              `Hi 😊<br>
+            This business's Dori AI assistant is currently inactive because their subscription has ended.<br>
+            If you have any questions, please contact them directly.<br>
+            We hope to be back with you soon!`
             }`,
             botData.bot_image
           );
@@ -117,7 +150,7 @@ export async function callStreamingApi(message, botData, uiText) {
 
               try {
                 const parsed = JSON.parse(jsonString);
-                domElements.productLoadingDots?.remove()
+                domElements.productLoadingDots?.remove();
                 if (parsed.thread_id) {
                   state.threadId = parsed.thread_id;
                 } else if (parsed.text) {
@@ -155,7 +188,7 @@ export async function callStreamingApi(message, botData, uiText) {
             if (buffer.endsWith("}")) {
               try {
                 const parsed = JSON.parse(buffer);
-                domElements.productLoadingDots?.remove()
+                domElements.productLoadingDots?.remove();
                 if (parsed.thread_id) {
                   state.threadId = parsed.thread_id;
                 } else if (parsed.text) {
@@ -207,13 +240,15 @@ export async function callStreamingApi(message, botData, uiText) {
   } catch (error) {
     console.error("Error:", error);
     // Capture error in Sentry
-    Sentry.captureException(error, {
-      extra: {
-        message,
-        threadId: state.threadId,
-        assistantId: ASSISTANT_ID,
-      },
-    });
+    if (window.Sentry && window.Sentry.captureException) {
+      Sentry.captureException(error, {
+        extra: {
+          message,
+          threadId: state.threadId,
+          assistantId: ASSISTANT_ID,
+        },
+      });
+    }
     state.threadId = null;
     const loadingMessageElement =
       chatMessages.querySelector(".dori-loading-dots");

@@ -99,7 +99,9 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
 
   chatBox.appendChild(chatHeader);
   chatBox.appendChild(chatMessages);
-  chatBox.appendChild(poweredBy);
+  if (botData.platform !== "shopify") {
+    chatBox.appendChild(poweredBy);
+  }
   chatBox.appendChild(chatInputContainer);
 
   container.appendChild(chatBox);
