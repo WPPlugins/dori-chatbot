@@ -1,5 +1,8 @@
 ## Changelog
 
+### 1.1.8
+- Fixed bugs
+
 ### 1.1.7
 - Add more chatbot support
 

@@ -17,6 +17,7 @@ import { markDownParser } from "./utils/markDownParser.js";
 import { sendMessage } from "./api.js";
 import { domElements } from "./utils/DOMElements.js";
 import { getLanguageConfig } from "./utils/i18n.js";
+import { state } from "./state/state.js";
 
 export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   addViewportMeta();
@@ -132,10 +133,14 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
     }, 3000);
   });
 
-  sendButton.addEventListener("click", () => sendMessage(botData, uiText));
+  sendButton.addEventListener("click", () => {
+    if (!state.isRequestInProgress) {
+      sendMessage(botData, uiText);
+    }
+  });
   
   chatInput.addEventListener("keypress", (e) => {
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !state.isRequestInProgress) {
       sendMessage(botData, uiText);
     }
   });

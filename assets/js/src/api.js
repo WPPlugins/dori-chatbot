@@ -7,11 +7,13 @@ import { createLoadingDots } from "./components/loadingDots.js"; // Add this imp
 
 // Send Message Function
 export function sendMessage(botData, uiText) {
-  const { chatInput } = domElements;
+  const { chatInput, sendButton } = domElements;
   const message = chatInput.value.trim();
   if (message) {
     appendMessage("user", message, botData.bot_image);
     chatInput.value = "";
+    // Disable button after sending
+    sendButton.disabled = true;
     callStreamingApi(message, botData, uiText);
   }
 }
@@ -19,6 +21,11 @@ export function sendMessage(botData, uiText) {
 // Call API Function with Streaming
 export async function callStreamingApi(message, botData, uiText) {
   const { messagesContainer: chatMessages, sendButton } = domElements;
+  
+  // Set request in progress
+  state.isRequestInProgress = true;
+  sendButton.disabled = true;
+  
   // Chat Functionality
   const API_URL = botData.route + urls.streamChat;
   const ASSISTANT_ID = botData.assistant_id;
@@ -68,7 +75,7 @@ export async function callStreamingApi(message, botData, uiText) {
             Accept: "application/json",
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(requestBody),
+          body: JSON.stringify(attempt === 1 ? requestBody : {...requestBody, is_retry_attempt:true}),
         });
 
         // Handle 429 error specifically
@@ -215,6 +222,8 @@ export async function callStreamingApi(message, botData, uiText) {
     }
     appendMessage("system", uiText.error, botData.bot_image);
   } finally {
+    // Reset request state
+    state.isRequestInProgress = false;
     sendButton.disabled = false;
   }
 }

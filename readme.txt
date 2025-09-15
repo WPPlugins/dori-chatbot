@@ -4,7 +4,7 @@ Tags: AI chatbot, virtual seller, ecommerce, chat assistant, AI
 Requires at least: 5.0
 Tested up to: 6.8
 Requires PHP: 8.4.4
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,7 +72,7 @@ Yes! The Dori Virtual Seller is designed to work seamlessly with any WordPress t
 == External Service Dependency ==
 
 This plugin relies on Dori’s external API to function.
-API URL: https://demoapi.dori.tech/
+API URL: https://standardapi.dori.tech/
 Purpose: To process chatbot interactions and provide personalized responses.
 
 == Privacy Policy ==
@@ -93,6 +93,9 @@ Read our full [Privacy Policy](https://dori.tech/privacy)for more details.
 6. Chatbot in action on a WordPress page.
 
 == Changelog ==
+
+= 1.1.8 =
+* Fixed bugs
 
 = 1.1.7 =
 * Add more chatbot support

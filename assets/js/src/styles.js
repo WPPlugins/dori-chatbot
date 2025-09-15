@@ -37,6 +37,31 @@ export const buttonStyles = `
 .arrow-icon path {
     animation: none !important;
 }
+
+#dori-send-button {
+    background-color: var(--dori-primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+#dori-send-button:hover {
+    background-color: var(--dori-hover-color);
+}
+
+#dori-send-button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+    opacity: 0.7;
+    transform: none;
+}
+
+#dori-send-button:disabled:hover {
+    background-color: #cccccc;
+    transform: none;
+}
 `;
 
 export const customizedStyle = (customization) => `
