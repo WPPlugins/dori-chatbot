@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 /*
 Plugin Name: Mori Chatbot
 Description: Mori Chat Bot allows users to integrate a chatbot by simply adding a shortcode to any page.
-Version: 3.0.0
+Version: 3.0.1
 Author: Mori Tech
 Author URI:  https://mori.style/
 License: GPLv2 or later
