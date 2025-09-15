@@ -4,7 +4,7 @@ Tags: AI chatbot, virtual seller, ecommerce, chat assistant, AI
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.0
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,9 @@ Read our full [Privacy Policy](https://dori.tech/privacy)for more details.
 6. Chatbot in action on a WordPress page.
 
 == Changelog ==
+
+= 1.0.8 =
+* Added unisntall.php file to delete plugin data.
 
 = 1.0.7 =
 * Removed Google Analytics integration from the plugin code.
