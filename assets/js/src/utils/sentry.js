@@ -9,29 +9,54 @@ export async function initSentry(src) {
       dsn: "https://0a4a8f2e7d5218cbc7c850d400ad3cba@sentry.hamravesh.com/7582",
       integrations: [new Sentry.BrowserTracing()],
       tracesSampleRate: 1.0,
+      beforeSend(event) {
+        console.log('beforeSend', event);
+        const isWidgetError = event.exception?.values?.some(exception => {
+          const stacktrace = exception?.stacktrace?.frames || [];
+          return stacktrace.some(
+            (frame) =>
+              frame.filename?.includes("dori-chat-widget") ||
+              frame.filename?.includes("dori-chatbot")
+          );
+        });
+        console.log('isWidgetError', isWidgetError);
+        return isWidgetError ? event : null;
+      },
     });
 
-    // Add global error handler
-    window.onerror = function (message, source, lineno, colno, error) {
-      Sentry.captureException(error, {
-        extra: {
-          message,
-          source,
-          lineno,
-          colno,
-        },
-      });
-    };
+    window.addEventListener('error', function(event) {
+      console.log('error 111111', event);
+      if (
+        event.filename &&
+        (event.filename.includes("dori-chat-widget") ||
+          event.filename.includes("dori-chatbot"))
+      ) {
+        Sentry.captureException(event.error, {
+          extra: {
+            message: event.message,
+            source: event.filename,
+            lineno: event.lineno,
+            colno: event.colno,
+          },
+        });
+      }
+    }, true);
 
-    // Add unhandled promise rejection handler
-    window.onunhandledrejection = function (event) {
-      Sentry.captureException(event.reason, {
-        extra: {
-          type: "unhandled_promise_rejection",
-          promise: event.promise,
-        },
-      });
-    };
+    window.addEventListener('unhandledrejection', function(event) {
+      console.log('unhandledrejection', event);
+      const stack = event.reason?.stack || '';
+      if (
+        stack.includes("dori-chat-widget") ||
+        stack.includes("dori-chatbot")
+      ) {
+        Sentry.captureException(event.reason, {
+          extra: {
+            type: "unhandled_promise_rejection",
+            promise: event.promise,
+          },
+        });
+      }
+    }, true);
   };
 
   script.onerror = (error) => {
