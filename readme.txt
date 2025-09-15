@@ -4,7 +4,7 @@ Tags: AI chatbot, virtual seller, ecommerce, chat assistant, AI
 Requires at least: 6.6
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.1.9
+Stable tag: 2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,10 @@ Read our full [Privacy Policy](https://dori.tech/privacy)for more details.
 6. Chatbot in action on a WordPress page.
 
 == Changelog ==
+
+= 2.0 =
+* Added single secure connection to Dori for enhanced security
+* Automatic product crawling after setup
 
 = 1.1.9 =
 * Fixed bugs

@@ -201,12 +201,12 @@ export const customizedStyle = (customization) => `
             color: white;
             border: none;
             width: 60px;
-            ${customization.position.align}: 0px;
-            ${customization.position.align === "left" ? "right" : "left"}: auto;
-            border-radius: ${customization.position.align === "right" ? "12px 0 0 12px" : "0 12px 12px 0"};
+            ${customization?.position?.align || "right"}: 0px;
+            ${(customization?.position?.align || "right") === "left" ? "right" : "left"}: auto;
+            border-radius: ${(customization?.position?.align || "right") === "right" ? "12px 0 0 12px" : "0 12px 12px 0"};
             height: 60px;
             position: fixed;
-            top: calc(50% + ${customization.position.bottom_spacing}px);
+            top: calc(50% + ${customization?.position?.bottom_spacing || 0}px);
             right:20px;
             font-size: 24px;
             cursor: pointer;
@@ -262,7 +262,7 @@ export const customizedStyle = (customization) => `
             bottom: ${
               customization.appearance === "sidebar"
                 ? "0"
-                : `${customization.position.bottom_spacing}px`
+                : `${customization.position.bottom_spacing || 0}px`
             };
             right: ${customization.appearance === "sidebar" ? "0" : "auto"};
             margin: 0;
@@ -731,9 +731,9 @@ export const customizedStyle = (customization) => `
             transition: opacity 0.3s ease;
             font-family: 'Poppins', sans-serif;
             pointer-events: all;
-            ${customization.position.align}: 20px;
-            ${customization.position.align === "left" ? "right" : "left"}: auto;
-            top: calc(50% + ${customization.position.bottom_spacing}px - 30px);
+            ${customization?.position?.align || "right"}: 20px;
+            ${(customization?.position?.align || "right") === "left" ? "right" : "left"}: auto;
+            top: calc(50% + ${customization.position.bottom_spacing || 0}px - 30px);
             transform: translateY(-100%);
         }
 
@@ -741,8 +741,8 @@ export const customizedStyle = (customization) => `
             content: '';
             position: absolute;
             bottom: -6px;
-            ${customization.position.align}: 20px;
-            ${customization.position.align === "left" ? "right" : "left"}: auto;
+            ${customization?.position?.align || "right"}: 20px;
+            ${(customization?.position?.align || "right") === "left" ? "right" : "left"}: auto;
             width: 0;
             height: 0;
             border-left: 6px solid transparent;
@@ -759,13 +759,13 @@ export const customizedStyle = (customization) => `
         @media screen and (max-width: 480px) {
 
             .dori-popup-message {
-                ${customization.mobile.position.align}: 20px;
-                ${customization.mobile.position.align === "left" ? "right" : "left"}: auto;
-                top: calc(50% + ${customization.mobile.position.bottom_spacing}px - 30px);
+                ${customization?.mobile?.position?.align || "right"}: 20px;
+                ${(customization?.mobile?.position?.align || "right") === "left" ? "right" : "left"}: auto;
+                top: calc(50% + ${customization?.mobile?.position?.bottom_spacing || 0}px - 30px);
             }
             .dori-popup-message::after {
-                ${customization.mobile.position.align}: 20px;
-                ${customization.mobile.position.align === "left" ? "right" : "left"}: auto;
+                ${customization?.mobile?.position?.align || "right"}: 20px;
+                ${(customization?.mobile?.position?.align || "right") === "left" ? "right" : "left"}: auto;
             }
 
             #dori-chat-box {
@@ -812,10 +812,10 @@ export const customizedStyle = (customization) => `
             #dori-chat-button {
                 width: 50px;
                 height: 50px;
-                top: calc(50% + ${customization.mobile.position.bottom_spacing}px);
-                ${customization.mobile.position.align}: 0px;
-                ${customization.mobile.position.align === "left" ? "right" : "left"}: auto;
-                border-radius: ${customization.mobile.position.align === "right" ? "12px 0 0 12px" : "0 12px 12px 0"};
+                top: calc(50% + ${customization?.mobile?.position?.bottom_spacing || 0}px);
+                ${customization?.mobile?.position?.align || "right"}: 0px;
+                ${(customization?.mobile?.position?.align || "right") === "left" ? "right" : "left"}: auto;
+                border-radius: ${(customization?.mobile?.position?.align || "right") === "right" ? "12px 0 0 12px" : "0 12px 12px 0"};
 
             }
 

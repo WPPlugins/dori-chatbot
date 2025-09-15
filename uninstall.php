@@ -5,6 +5,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 // ✅ 1. Delete all plugin options from the database
 delete_option('dori-chatbot-sharing-id');  // Remove stored chatbot sharing ID
+delete_option('dori-chatbot-integrate');    // Remove integrate field
+delete_option('dori-chatbot-client-id');   // Remove stored client ID
+delete_option('dori-chatbot-client-secret'); // Remove stored client secret
 delete_option('dori-chatbot-version');     // Remove version tracking
 delete_option('dori-chatbot-other-setting'); // Add any other settings you may have used
 

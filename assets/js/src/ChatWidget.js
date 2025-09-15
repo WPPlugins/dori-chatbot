@@ -25,27 +25,28 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   // Load marked.js for Markdown parsing
   await markDownParser(markdownSrc);
 
-  const customization = botData.customization || {
-    appearance: "sidebar",
-    theme: "light",
-    theme_color: "#1b5556",
+  // Create a properly filled customization object with inline defaults
+  const customization = {
+    appearance: botData.customization?.appearance || "sidebar",
+    theme: botData.customization?.theme || "light",
+    theme_color: botData.customization?.theme_color || "#1b5556",
     position: {
-      align: "right",
-      side_spacing: 0,
-      bottom_spacing: 0,
+      align: botData.customization?.position?.align || "right",
+      side_spacing: botData.customization?.position?.side_spacing ?? 0,
+      bottom_spacing: botData.customization?.position?.bottom_spacing ?? 0,
     },
     mobile: {
-      appearance: "sidebar",
-      theme: "light",
-      theme_color: "#1b5556",
+      appearance: botData.customization?.mobile?.appearance || "sidebar",
+      theme: botData.customization?.mobile?.theme || "light",
+      theme_color: botData.customization?.mobile?.theme_color || "#1b5556",
       position: {
-        align: "right",
-        side_spacing: 0,
-        bottom_spacing: 0,
+        align: botData.customization?.mobile?.position?.align || "right",
+        side_spacing: botData.customization?.mobile?.position?.side_spacing ?? 0,
+        bottom_spacing: botData.customization?.mobile?.position?.bottom_spacing ?? 0,
       },
     },
   };
-
+  
   // Get language configuration based on country
   const langConfig = getLanguageConfig(botData.country);
   const isRTL = langConfig.isRTL;

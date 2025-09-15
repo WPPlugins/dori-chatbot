@@ -7,7 +7,7 @@ export const createChatBox = (customization) => {
     customization.theme === "light" ? "#FFFFFF" : "#1A202C";
   chatBox.style.color = customization.theme === "light" ? "#2D3748" : "#FFFFFF";
 
-  chatBox.style.bottom = `${customization.position.bottom_spacing}px`;
+  chatBox.style.bottom = `${customization?.position?.bottom_spacing || 0}px`;
   chatBox.style.pointerEvents = "none";
 
   return chatBox;

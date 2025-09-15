@@ -1,5 +1,9 @@
 ## Changelog
 
+### 2.0
+- Added single secure connection to Dori for enhanced security
+- Automatic product crawling after setup
+
 ### 1.1.9
 - Fixed bugs
 

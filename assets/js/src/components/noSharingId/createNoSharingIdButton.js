@@ -30,7 +30,7 @@ export function createNoSharingIdButton(customization = {
   // Add click handler to show error message
   chatButton.addEventListener('click', () => {
     const errorPopup = createPopupMessage(
-      "Chat widget is not configured properly. Please set up a valid sharing ID.",
+      "Chat widget is not configured properly. Please configure and complete WooCommerce integration.",
       "Error"
     );
     

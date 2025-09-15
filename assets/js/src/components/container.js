@@ -5,7 +5,11 @@ export const createContainer = (isRTL, customization) => {
   container.setAttribute("lang", isRTL ? "fa" : "en");
   container.style.position = "fixed";
   container.style.bottom = "0";
-  container.style[customization.position.align] = "0";
+  
+  // Add null safety check for customization.position.align
+  const alignProperty = customization?.position?.align || "right";
+  container.style[alignProperty] = "0";
+  
   container.style.zIndex = "2147483647";
   container.style.width = "400px";
   container.style.height = "100%";
