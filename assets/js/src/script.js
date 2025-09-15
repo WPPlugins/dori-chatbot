@@ -13,7 +13,36 @@ const isValidSharingId = (sharingId) => {
          sharingId.length > 0;
 };
 
+const isWidgetDisabled = (botData) => {
+  return botData.is_widget_enabled === false;
+};
+
+// Function to add viewport meta tag dynamically
+const addViewportMeta = () => {
+  // Check if meta tag already exists
+  const existingMeta = document.querySelector('meta[name="viewport"]');
+  if (!existingMeta) {
+    // Create new meta tag if none exists
+    const meta = document.createElement('meta');
+    meta.name = 'viewport';
+    meta.content = 'width=device-width, initial-scale=1, interactive-widget=resizes-content';
+    document.head.appendChild(meta);
+    console.log("Viewport meta tag added successfully");
+  } else {
+    // Add interactive-widget=resizes-content to existing content if not present
+    if (!existingMeta.content.includes('interactive-widget=resizes-content')) {
+      existingMeta.content += ', interactive-widget=resizes-content';
+      console.log("interactive-widget=resizes-content added to existing viewport meta tag");
+    } else {
+      console.log("interactive-widget=resizes-content already present in viewport meta tag");
+    }
+  }
+};
+
 export const script = async (sharingId, sentrySrc, markdownSrc, avatarSrc) => {
+  // Add viewport meta tag for mobile optimization
+  addViewportMeta();
+  
   // Initialize Sentry before other operations
   try {
     await initSentry(sentrySrc);
@@ -44,7 +73,9 @@ export const script = async (sharingId, sentrySrc, markdownSrc, avatarSrc) => {
     if (botData.error) {
       errorMessage.innerHTML = botData.error;
     } else if (botData.data) {
-      await initChatWidget(botData.data, markdownSrc, avatarSrc);
+      if(!isWidgetDisabled(botData.data)) {
+        await initChatWidget(botData.data, markdownSrc, avatarSrc);
+      }
     } else {
       errorMessage.innerHTML = "No data found";
     }
