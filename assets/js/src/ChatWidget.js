@@ -11,10 +11,11 @@ import { createPoweredBy } from "./components/poweredBy.js";
 import { createSendButton } from "./components/sendButton.js";
 
 import { buttonStyles, customizedStyle, messageStyles } from "./styles.js";
-import { addViewportMeta, injectStyles } from "./utils/domUtils.js";
+import { addViewportMeta } from "./utils/domUtils.js";
 import { markDownParser } from "./utils/markDownParser.js";
 
 import { sendMessage } from "./api.js";
+import { domElements } from "./utils/DOMElements.js";
 import { getLanguageConfig } from "./utils/i18n.js";
 
 export async function initChatWidget(botData, markdownSrc, avatarSrc) {
@@ -29,8 +30,18 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
     theme_color: "#1b5556",
     position: {
       align: "right",
-      side_spacing: 20,
-      bottom_spacing: 20,
+      side_spacing: 0,
+      bottom_spacing: 0,
+    },
+    mobile: {
+      appearance: "sidebar",
+      theme: "light",
+      theme_color: "#1b5556",
+      position: {
+        align: "right",
+        side_spacing: 0,
+        bottom_spacing: 0,
+      },
     },
   };
 
@@ -44,23 +55,31 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
     isRTL: isRTL
   };
 
-  // Inject Styles
-  injectStyles(customizedStyle(customization));
+  // Create root container and attach shadow DOM
+  const rootContainer = document.createElement('div');
+  rootContainer.id = 'dori-chat-widget-root';
+  const shadow = rootContainer.attachShadow({ mode: 'open' });
 
-  // Add styles for different button states
-  injectStyles(buttonStyles);
+  // Create style element for shadow DOM
+  const styleElement = document.createElement('style');
+  // Combine all styles
+  styleElement.textContent = `
+    ${customizedStyle(customization)}
+    ${buttonStyles}
+    ${messageStyles(isRTL)}
+  `.replace(/\$\{/g, '\\${'); // Escape template literals in the CSS
 
-  // Handle RTL text direction for messages
-  injectStyles(messageStyles(isRTL));
+  shadow.appendChild(styleElement);
 
-  // Create popup message element
+  // Create container for all chat elements
+  const container = createContainer(isRTL, customization);
+  
+  // Create all other elements as before
   const popupMessage = createPopupMessage(
     botData.wellcomeMessage,
     uiText.popupMessage
   );
-
   const chatBox = createChatBox(customization);
-  const container = createContainer(isRTL, customization);
   const chatMessages = createChatMessages();
   const sendButton = createSendButton(isRTL, uiText.buttonText);
   const chatButton = createChatButton(customization, botData, uiText, avatarSrc);
@@ -70,6 +89,7 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   const chatHeader = createChatHeader(uiText.chatWithUs);
   const closeButton = createCloseButton(customization);
 
+  // Append elements to container as before
   chatInputContainer.appendChild(chatInput);
   chatInputContainer.appendChild(sendButton);
   chatHeader.appendChild(closeButton);
@@ -80,10 +100,17 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   chatBox.appendChild(chatInputContainer);
 
   container.appendChild(chatBox);
+  container.appendChild(popupMessage);
+  container.appendChild(chatButton);
 
-  document.body.appendChild(container);
-  document.body.appendChild(chatButton);
-  document.body.appendChild(popupMessage);
+  // Append container to shadow DOM instead of document.body
+  shadow.appendChild(container);
+  
+  // Append root container to document body
+  document.body.appendChild(rootContainer);
+
+  // Add after creating shadow DOM
+  domElements.setShadowRoot(shadow);
 
   // Add initial load animation with delay
   requestAnimationFrame(() => {

@@ -40,7 +40,7 @@ export const buttonStyles = `
 `;
 
 export const customizedStyle = (customization) => `
-        :root {
+        :host {
             --dori-primary-color: ${customization.theme_color};
             --dori-hover-color: ${customization.theme_color}dd;
             --dori-creamy: ${
@@ -175,11 +175,13 @@ export const customizedStyle = (customization) => `
             z-index: 2147483647;
             color: white;
             border: none;
-            border-radius: 50%;
             width: 60px;
+            ${customization.position.align}: 0px;
+            ${customization.position.align === "left" ? "right" : "left"}: auto;
+            border-radius: ${customization.position.align === "right" ? "12px 0 0 12px" : "0 12px 12px 0"};
             height: 60px;
             position: fixed;
-            bottom:20px;
+            top: calc(50% + ${customization.position.bottom_spacing}px);
             right:20px;
             font-size: 24px;
             cursor: pointer;
@@ -685,8 +687,62 @@ export const customizedStyle = (customization) => `
             };
         }
 
+        /* Styles for popup message */
+        .dori-popup-message {
+            position: fixed;
+            background-color: white;
+            display: none;
+            flex-direction: row-reverse;
+            gap: 5px;
+            align-items: start;
+            color: #333;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            font-size: 14px;
+            max-width: 200px;
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            pointer-events: all;
+            ${customization.position.align}: 20px;
+            ${customization.position.align === "left" ? "right" : "left"}: auto;
+            top: calc(50% + ${customization.position.bottom_spacing}px - 30px);
+            transform: translateY(-100%);
+        }
+
+        .dori-popup-message::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            ${customization.position.align}: 20px;
+            ${customization.position.align === "left" ? "right" : "left"}: auto;
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 6px solid white;
+        }
+
+        .dori-popup-message.show {
+            opacity: 1;
+            display: flex;
+        }
+            
         /* Responsive Design */
         @media screen and (max-width: 480px) {
+
+            .dori-popup-message {
+                ${customization.mobile.position.align}: 20px;
+                ${customization.mobile.position.align === "left" ? "right" : "left"}: auto;
+                top: calc(50% + ${customization.mobile.position.bottom_spacing}px - 30px);
+            }
+            .dori-popup-message::after {
+                ${customization.mobile.position.align}: 20px;
+                ${customization.mobile.position.align === "left" ? "right" : "left"}: auto;
+            }
+
             #dori-chat-box {
                 width: 100% !important;
                 height: 100% !important;
@@ -731,8 +787,11 @@ export const customizedStyle = (customization) => `
             #dori-chat-button {
                 width: 50px;
                 height: 50px;
-                /* Ensure button respects safe area */
-                bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+                top: calc(50% + ${customization.mobile.position.bottom_spacing}px);
+                ${customization.mobile.position.align}: 0px;
+                ${customization.mobile.position.align === "left" ? "right" : "left"}: auto;
+                border-radius: ${customization.mobile.position.align === "right" ? "12px 0 0 12px" : "0 12px 12px 0"};
+
             }
 
             #dori-chat-widget-container {
@@ -746,44 +805,7 @@ export const customizedStyle = (customization) => `
             }
         }
 
-        /* Styles for popup message */
-        .dori-popup-message {
-            position: fixed;
-            background-color: white;
-            display: flex;
-            flex-direction: row-reverse;
-            gap: 5px;
-            align-items: start;
-            color: #333;
-            padding: 12px 16px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-            font-size: 14px;
-            max-width: 200px;
-            z-index: 4;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            font-family: 'Poppins', sans-serif;
-            right: 20px;
-            top: calc(50% - 60px);
-            transform: translateY(-100%);
-        }
-
-        .dori-popup-message::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            right: 20px;
-            width: 0;
-            height: 0;
-            border-left: 6px solid transparent;
-            border-right: 6px solid transparent;
-            border-top: 6px solid white;
-        }
-
-        .dori-popup-message.show {
-            opacity: 1;
-        }
+        
 
         /* Loading Animation Styles */
         .dori-loading-dots {

@@ -30,8 +30,7 @@ export async function callStreamingApi(message, botData, uiText) {
         `this message is replied to product with id ${state.repliedProduct.id}:` +
         message;
     }
-    const closeButton = document.querySelector("#dori-close-chat-header");
-    closeButton?.click();
+    domElements.closeProductHeader?.click()
     state.repliedProduct = null;
     const delay = 1000; // Delay in milliseconds
     const retryCount = 3; // Number of retries
@@ -111,12 +110,7 @@ export async function callStreamingApi(message, botData, uiText) {
 
               try {
                 const parsed = JSON.parse(jsonString);
-                const existingDots = document.querySelector(
-                  ".dori-products-loading-dots"
-                );
-                if (existingDots) {
-                  existingDots.remove();
-                }
+                domElements.productLoadingDots?.remove()
                 if (parsed.thread_id) {
                   state.threadId = parsed.thread_id;
                 } else if (parsed.text) {
@@ -154,12 +148,7 @@ export async function callStreamingApi(message, botData, uiText) {
             if (buffer.endsWith("}")) {
               try {
                 const parsed = JSON.parse(buffer);
-                const existingDots = document.querySelector(
-                  ".dori-products-loading-dots"
-                );
-                if (existingDots) {
-                  existingDots.remove();
-                }
+                domElements.productLoadingDots?.remove()
                 if (parsed.thread_id) {
                   state.threadId = parsed.thread_id;
                 } else if (parsed.text) {

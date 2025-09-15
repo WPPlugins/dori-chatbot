@@ -5,7 +5,7 @@ export const createLoadingDots = ({
   padding = "4px",
   backgroundColor = "var(--dori-primary-color)",
 } = {}) => {
-  const { messagesContainer: parentElement } = domElements;
+  const { messagesContainer: parentElement, messagesContainer: chatMessages, root } = domElements;
 
   // Create container
   const container = document.createElement("div");
@@ -16,8 +16,7 @@ export const createLoadingDots = ({
   container.style.justifyContent = "center"; 
   container.style.marginTop = "10px";
 
-
-  // Create keyframe animation
+  // Create keyframe animation and append it to shadow root
   const styleSheet = document.createElement("style");
   styleSheet.textContent = `
     @keyframes waveDot {
@@ -35,7 +34,9 @@ export const createLoadingDots = ({
       }
     }
   `;
-  document.head.appendChild(styleSheet);
+  
+  // Append style to shadow root instead of document.head
+  root.appendChild(styleSheet);
 
   // Create three dots
   for (let i = 0; i < 3; i++) {
@@ -52,8 +53,8 @@ export const createLoadingDots = ({
 
   // Append to parent element
   parentElement.appendChild(container);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
 
-  // Return methods to control the loading dots
   return {
     remove: () => container.remove(),
     hide: () => (container.style.display = "none"),

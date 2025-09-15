@@ -10,8 +10,7 @@ export const script = async (sharingId, sentrySrc, markdownSrc, avatarSrc) => {
   try {
     if (!sharingId) {
       // If no sharing ID, show error button
-      const errorButton = createNoSharingIdButton();
-      document.body.appendChild(errorButton);
+      createNoSharingIdButton();
       return;
     }
 

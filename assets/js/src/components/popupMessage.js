@@ -5,7 +5,7 @@ export const createPopupMessage = (wellcomeMessage, message) => {
   const closePopupButton = document.createElement("button");
   closePopupButton.id = "dori-close-popup-message";
   closePopupButton.setAttribute("aria-label", "Close Popup Message");
-  closePopupButton.style.color = window.innerWidth > 768 ? "#666" : "white";
+  closePopupButton.style.color =  "#666" ;
   closePopupButton.innerHTML = "&times;";
 
   popupMessage.textContent =

@@ -11,9 +11,3 @@ export function addViewportMeta() {
     document.head.appendChild(viewport);
   }
 }
-
-export function injectStyles(styles) {
-  const style = document.createElement("style");
-  style.textContent = styles;
-  document.head.appendChild(style);
-}

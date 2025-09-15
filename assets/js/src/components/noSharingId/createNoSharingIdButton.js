@@ -2,7 +2,7 @@ import { createChatButton } from "../chatButton.js";
 import { createPopupMessage } from "../popupMessage.js";
 
 import { customizedStyle } from "../../styles.js";
-import { injectStyles } from "../../utils/domUtils.js";
+import { domElements } from "../../utils/DOMElements.js";
 
 export function createNoSharingIdButton(customization = {
   theme: 'light',
@@ -13,13 +13,18 @@ export function createNoSharingIdButton(customization = {
     bottom_spacing: 20,
   }
 }) {
- 
-  // Inject Styles
-  injectStyles(customizedStyle(customization));
+  // Create root container and shadow DOM
+  const rootContainer = document.createElement('div');
+  rootContainer.id = 'dori-error-widget-root';
+  const shadow = rootContainer.attachShadow({ mode: 'open' });
 
-  const chatButton = createChatButton(customization, undefined, undefined, 'avatarSrc');
+  // Create and append styles to shadow DOM
+  const styleElement = document.createElement('style');
+  styleElement.textContent = customizedStyle(customization);
+  shadow.appendChild(styleElement);
 
-  document.body.appendChild(chatButton);
+  // Create elements inside shadow DOM
+  const chatButton = createChatButton(customization, undefined, undefined, 'avatarSrc' , true);
   
   // Add click handler to show error message
   chatButton.addEventListener('click', () => {
@@ -27,7 +32,9 @@ export function createNoSharingIdButton(customization = {
       "Chat widget is not configured properly. Please set up a valid sharing ID.",
       "Error"
     );
-    document.body.appendChild(errorPopup);
+    
+    // Append popup to shadow DOM instead of document.body
+    shadow.appendChild(errorPopup);
     errorPopup.classList.add('show');
     
     // Hide the popup after 5 seconds
@@ -37,5 +44,13 @@ export function createNoSharingIdButton(customization = {
     }, 5000);
   });
 
-  return chatButton;
+  // Append button to shadow DOM
+  shadow.appendChild(chatButton);
+
+  domElements.setShadowRoot(shadow);
+
+  // Append root container to document body
+  document.body.appendChild(rootContainer);
+
+  return rootContainer; // Return the root container instead of just the button
 }

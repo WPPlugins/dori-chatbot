@@ -19,14 +19,13 @@ const chatButtonHTML = `
             </span>
         `;
 
-export const createChatButton = (customization, botData, uiText, avatarSrc) => {
+export const createChatButton = (customization, botData, uiText, avatarSrc, disabled = false) => {
   const chatButton = document.createElement("button");
   chatButton.id = "dori-chat-button";
   chatButton.setAttribute("aria-label", "Open chat");
-  chatButton.style[
-    customization.position.align
-  ] = `${customization.position.side_spacing}px`;
-  chatButton.style.bottom = `${customization.position.bottom_spacing}px`;
+  
+  chatButton.style.transform = "translateY(-50%)";
+  
   chatButton.style.pointerEvents = "auto";
   chatButton.style.zIndex = "2147483647";
 
@@ -40,11 +39,6 @@ export const createChatButton = (customization, botData, uiText, avatarSrc) => {
   chatButton.setAttribute("aria-controls", ":rad:");
   chatButton.style.position = "fixed";
   chatButton.style.right = "0px";
-  chatButton.style.top = "50%";
-  chatButton.style.transform = "translateY(-50%)";
-  chatButton.style.borderRadius = "12px 0 0 12px";
-  chatButton.style.bottom = "auto";
-  chatButton.style.zIndex = "2147483647";
   chatButton.style.backgroundColor = "var(--dori-primary-color)";
   chatButton.style.cursor = "pointer";
   chatButton.style.width = "48px";
@@ -65,7 +59,8 @@ export const createChatButton = (customization, botData, uiText, avatarSrc) => {
 
   chatButton.innerHTML = chatButtonHTML;
 
-  // Hide popup when chat is opened and mark as interacted
+  if(!disabled){
+    // Hide popup when chat is opened and mark as interacted
   chatButton.addEventListener("click", () => {
     const { popupMessage } = domElements;
     popupMessage.classList.remove("show");
@@ -80,6 +75,7 @@ export const createChatButton = (customization, botData, uiText, avatarSrc) => {
       openChat(customization, botData, uiText, avatarSrc);
     }
   });
+  }
 
   return chatButton;
 };
