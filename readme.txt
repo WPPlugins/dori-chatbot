@@ -4,7 +4,7 @@ Tags: AI chatbot, virtual seller, ecommerce, chat assistant, AI
 Requires at least: 5.0
 Tested up to: 6.7
 Requires PHP: 7.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,8 +94,34 @@ Read our full [Privacy Policy](https://dori.tech/privacy)for more details.
 
 == Changelog ==
 
+= 1.0.5 =
+* Improved chatbot AI response accuracy.
+* Enhanced compatibility with WooCommerce.
+* Fixed minor bugs in JavaScript handling.
+
+= 1.0.4 =
+* Updated chatbot UI for better user experience.
+* Added support for multi-language chatbot responses.
+* Optimized API calls for faster response times.
+
+= 1.0.3 =
+* Fixed CSS styling issues affecting certain WordPress themes.
+* Improved chatbot conversation handling.
+* Fixed PHP notices appearing in debug mode.
+
+= 1.0.2 =
+* Fixed chatbot display issues on mobile devices.
+* Improved error handling for API failures.
+* Minor performance enhancements.
+
+= 1.0.1 =
+* Fixed bug causing chatbot settings to not save properly.
+* Added better logging for debugging.
+* Minor UI adjustments.
+
 = 1.0 =
 * Initial release of Dori Virtual Seller plugin.
+
 
 == Upgrade Notice ==
 

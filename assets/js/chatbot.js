@@ -1,30 +1,19 @@
 (async function() {
     // Add Google Tag Manager initialization at the start of the IIFE
     function initGoogleTagManager() {
-        // Add GTM script to head
-        (function(w,d,s,l,i){
-            w[l]=w[l]||[];
-            w[l].push({'gtm.start': new Date().getTime(),event:'gtm.js'});
-            var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';
-            j.async=true;
-            j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
-            f.parentNode.insertBefore(j,f);
-        })(window,document,'script','dataLayer','GTM-KDZ57RV9');
-
-        // Add GTM noscript iframe to body
-        const noscript = document.createElement('noscript');
-        const iframe = document.createElement('iframe');
-        iframe.src = 'https://www.googletagmanager.com/ns.html?id=GTM-KDZ57RV9';
-        iframe.height = '0';
-        iframe.width = '0';
-        iframe.style.display = 'none';
-        iframe.style.visibility = 'hidden';
-        noscript.appendChild(iframe);
-        document.body.insertBefore(noscript, document.body.firstChild);
+        document.addEventListener('DOMContentLoaded', function() {
+            const script = document.createElement('script');
+            script.innerHTML = `
+                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+                })(window,document,'script','dataLayer','GTM-KDZ57RV9');
+            `;
+            document.head.appendChild(script);
+        });
     }
 
-    // Initialize Google Tag Manager before other operations
     initGoogleTagManager();
 
     // Add Sentry initialization at the start of the IIFE
@@ -99,8 +88,10 @@
             if (window.gtag) {
                 // Add user ID to all events
                 const userId = getUserId();
+                const enhancedSharingId = `${botData.data.bot_name}-${botData.data.sharing_id}`;
                 window.gtag('event', eventName, {
                     ...params,
+                    sharing_id: enhancedSharingId,
                     userId: userId
                 });
             }
@@ -109,7 +100,7 @@
             if (window.gtag) {
                 const userId = getUserId();
                 const botName = botData.data.bot_name || 'unknown';
-                const enhancedSharingId = `${botName}-${botData.sharing_id}`;
+                const enhancedSharingId = `${botName}-${botData.data.sharing_id}`;
                 
                 // Map common actions to unique event names
                 const eventName = action === 'open' ? 'chat_opened' :
@@ -169,7 +160,22 @@
     }
 
     try{    
+        // Add viewport meta function before initChatWidget
+        function addViewportMeta() {
+            // Check if viewport meta tag already exists
+            let viewport = document.querySelector('meta[name="viewport"]');
+            if (!viewport) {
+                // Create and add viewport meta tag if it doesn't exist
+                viewport = document.createElement('meta');
+                viewport.name = 'viewport';
+                viewport.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                document.head.appendChild(viewport);
+            }
+        }
+
         function initChatWidget(botData) {
+            addViewportMeta();
+            
             loadGoogleAnalytics().catch(error => {
                 console.error('Failed to load Google Analytics:', error);
             });
@@ -498,9 +504,7 @@
 
                 .dori-product-item:hover {
                     transform: translateY(-2px);
-                    box-shadow: ${customization.theme === 'light' ? 
-                        'rgba(0, 0, 0, 0.1) 0px 4px 8px' : 
-                        'rgba(0, 0, 0, 0.3) 0px 4px 8px'};
+                  
                 }
 
                 .dori-product-image {
@@ -753,9 +757,9 @@
                 @media screen and (max-width: 480px) {
                     #dori-chat-box {
                         width: 100% !important;
-                        height: 100vh !important;
-                        max-height: none !important;
-                        min-height: 100vh !important;
+                        height: 100% !important;
+                        max-height: 100% !important;
+                        min-height: 100% !important;
                         border-radius: 0 !important;
                         margin: 0 !important;
                         left: 0 !important;
@@ -763,11 +767,40 @@
                         top: 0 !important;
                         bottom: 0 !important;
                         position: fixed !important;
+                        
+                        /* Add flex layout to ensure proper content positioning */
+                        display: flex !important;
+                        flex-direction: column !important;
+                    }
+
+                    #dori-chat-box-messages {
+                        /* Allow messages container to scroll independently */
+                        flex: 1 1 auto !important;
+                        height: 0 !important; /* Force proper scrolling behavior */
+                    }
+
+                    #dori-chat-input-container {
+                        /* Ensure input stays at bottom and above keyboard */
+                        position: sticky !important;
+                        bottom: 0 !important;
+                        background-color: var(--dori-input-bg);
+                        padding: 10px !important;
+                        /* Add safe area padding for newer iOS devices */
+                        padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+                    }
+
+                    #dori-powered-by {
+                        /* Ensure powered by stays above input */
+                        position: sticky !important;
+                        bottom: 0 !important;
+                        z-index: 1;
                     }
 
                     #dori-chat-button {
                         width: 50px;
                         height: 50px;
+                        /* Ensure button respects safe area */
+                        bottom: calc(20px + env(safe-area-inset-bottom)) !important;
                     }
 
                     #dori-chat-widget-container {
@@ -887,12 +920,15 @@
             container.style.top = customization.appearance === 'sidebar' ? '0' : 'auto';
             container.style.margin = '0';
             container.style.padding = '0';
+            container.style.pointerEvents = 'none';
 
             const chatButton = document.createElement('button');
             chatButton.id = 'dori-chat-button';
             chatButton.setAttribute('aria-label', 'Open chat');
             chatButton.style[customization.position.align] = `${customization.position.side_spacing}px`;
             chatButton.style.bottom = `${customization.position.bottom_spacing}px`;
+            chatButton.style.pointerEvents = 'auto';
+            chatButton.style.zIndex = '2147483647';
             if (customization.appearance === 'bar') {
                 chatButton.style.borderRadius = '12px 12px 0 0';
                 chatButton.style.width = 'auto';
@@ -906,7 +942,7 @@
                 chatButton.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <img 
-                            src="${botData.bot_image || chatbotData.pluginUrl + '/assets/images/placeholder_avatar.png'}" 
+                            src="${botData.bot_image || chatbotData.pluginUrl + '/assets/images/placeholder_avatar.png'}"  
                             style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;"
                         />
                         <span style="font-size: 14px; font-weight: 500;">${botData.bot_name || 'AI Assistant'}</span>
@@ -1132,16 +1168,19 @@
                 chatBox.style[customization.position.align] = `${customization.position.side_spacing}px`;
             }
             chatBox.style.bottom = `${customization.position.bottom_spacing}px`;
+            chatBox.style.pointerEvents = 'none';
 
             const chatHeader = document.createElement('div');
             chatHeader.id = 'dori-chat-header';
-            chatHeader.style.backgroundColor = customization.appearance === 'sidebar' ? 'var(--dori-creamy)' : 'var(--dori-primary-color)';
+            chatHeader.style.backgroundColor = customization.appearance === 'sidebar' && window.innerWidth > 768 ? 'var(--dori-creamy)' : 'var(--dori-primary-color)';
+            chatHeader.style.color = customization.appearance === 'sidebar' && window.innerWidth > 768 ? '#666' : 'white';
             chatHeader.innerHTML = `<span>${uiText.chatWithUs}</span>`;
 
             const closeButton = document.createElement('button');
             closeButton.id = 'dori-close-chat';
             closeButton.setAttribute('aria-label', 'Close chat');
             closeButton.innerHTML = '&times;';
+            closeButton.style.color = customization.appearance === 'sidebar' && window.innerWidth > 768 ? '#666' : 'white';
             chatHeader.appendChild(closeButton);
 
             const chatMessages = document.createElement('div');
@@ -1221,15 +1260,15 @@
 
             // Open Chat Function
             function openChat() {
+                container.style.pointerEvents = 'auto';
+                chatBox.style.pointerEvents = 'auto';
                 chatBox.style.display = 'flex';
-                // Use requestAnimationFrame to ensure display: flex is applied before adding show class
                 requestAnimationFrame(() => {
                     chatBox.classList.add('show');
                     if (customization.appearance === 'sidebar') {
-                        // Move button to left side of chat box and change icon
-                        chatButton.style.right = '400px'; // Match chat box width
+                        chatButton.style.right = '400px';
                         chatButton.innerHTML = chatButton.dataset.arrowIcon;
-                        chatButton.classList.remove('chat-mode'); // Remove chat mode class
+                        chatButton.classList.remove('chat-mode');
                         chatButton.setAttribute('aria-label', 'Close chat');
                     }
                 });
@@ -1301,18 +1340,19 @@
             function closeChat() {
                 chatBox.classList.remove('show');
                 if (customization.appearance === 'sidebar') {
-                    // Move button back to right side and restore chat icon
                     chatButton.style.right = '0';
                     chatButton.innerHTML = chatButton.dataset.chatIcon;
-                    chatButton.classList.add('chat-mode'); // Add chat mode class back
+                    chatButton.classList.add('chat-mode');
                     chatButton.setAttribute('aria-label', 'Open chat');
                 }
                 setTimeout(() => {
                     chatBox.style.display = 'none';
+                    chatBox.style.pointerEvents = 'none';
+                    container.style.pointerEvents = 'none';
                     if (customization.appearance === 'sidebar') {
-                        document.body.style.overflow = ''; // Restore body scroll
+                        document.body.style.overflow = '';
                     }
-                }, 300); // Match the transition duration
+                }, 300);
                 chatBox.setAttribute('aria-hidden', 'true');
                 if (customization.appearance !== 'sidebar') {
                     requestAnimationFrame(() => {
@@ -1400,10 +1440,11 @@
             // Append Products to Chat
             function appendProducts(products) {
                 const productHTML = createProductHTML(products);
-                const messageElement = document.createElement('div');
-                messageElement.classList.add('dori-message', 'dori-bot-message');
-                messageElement.innerHTML = productHTML;
-                chatMessages.appendChild(messageElement);
+                const productContainer = document.createElement('div');
+                productContainer.style.width = '100%';
+                productContainer.style.margin = '12px 0';
+                productContainer.innerHTML = productHTML;
+                chatMessages.appendChild(productContainer);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
 
@@ -1411,22 +1452,48 @@
             function createProductHTML(products) {
                 try {
                     return `
-                        <div style="position: relative;">
-                            <button class="dori-carousel-button left" onclick="scrollCarousel(this.parentElement, -200)">&#9664;</button>
-                            <div class="dori-product-carousel">
-                                ${products.map(product => `
-                                    <div class="dori-product-item">
-                                        <a href="${product.url}" target="_blank" onclick="window.trackProductClick && window.trackProductClick('${product.name}', ${product.price})">
-                                            <img src="${product.image}" alt="${product.name}" class="dori-product-image">
-                                            <div class="dori-product-info">
-                                                <div class="dori-product-name">${product.name}</div>
-                                                <div class="dori-product-price">${Number(product.price).toLocaleString()} ${botData.currency}</div>
+                        <div style="width: -webkit-fill-available ;margin: 0 -23px; background: var(--dori-message-bg-bot); border-top: 1px solid var(--dori-product-border); border-bottom: 1px solid var(--dori-product-border);">
+                            <div style="overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--dori-scrollbar-thumb) var(--dori-scrollbar-bg);">
+                                <div style="display: flex; gap: 8px; padding: 16px;">
+                                    ${products.map(product => `
+                                        <a href="${product.url}" 
+                                           target="_blank"
+                                           rel="noopener noreferrer" 
+                                           onclick="try { window.trackProductClick('${product.name.replace(/'/g, "\\'")}', ${product.price}); } catch(e) { console.error('Error in onclick:', e); }"
+                                           style="
+                                               min-width: 140px;
+                                               max-width: 140px;
+                                               flex-shrink: 0;
+                                               border-radius: 8px;
+                                               overflow: hidden;
+                                               border: 1px solid var(--dori-product-border);
+                                               background: var(--dori-product-bg);
+                                               box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px;
+                                               transition: all 0.2s;
+                                               display: flex;
+                                               flex-direction: column;
+                                               text-decoration: none;
+                                           "
+                                           onmouseover="this.style.boxShadow='0 4px 6px rgba(0,0,0,0.1)';this.style.transform='translateY(-2px)';"
+                                           onmouseout="this.style.boxShadow='rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 1px 3px 1px';this.style.transform='none';this.style.background='var(--dori-product-bg)'">
+                                            <img src="${product.image}" 
+                                                 alt="${product.name}" 
+                                                 style="object-fit: cover; height: 100px; width: 100%;">
+                                            <div style="padding: 8px; flex: 1; display: flex; flex-direction: column;">
+                                                <div style="font-size: 12px; font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--dori-text-color); direction: ${botData.texts.isRTL ? 'rtl' : 'ltr'}">
+                                                    ${product.name}
+                                                </div>
+                                                <div style="font-size: 12px; color: #3182CE; margin-top: auto; direction: ${botData.texts.isRTL ? 'rtl' : 'ltr'}">
+                                                    ${botData.texts.isRTL ? 
+                                                        `${Number(product.price).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} ${botData.currency}` :
+                                                        `${botData.currency} ${Number(product.price).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`
+                                                    }
+                                                </div>
                                             </div>
                                         </a>
-                                    </div>
-                                `).join('')}
+                                    `).join('')}
+                                </div>
                             </div>
-                            <button class="dori-carousel-button right" onclick="scrollCarousel(this.parentElement, 200)">&#9654;</button>
                         </div>
                     `;
                 } catch (error) {
@@ -1464,13 +1531,33 @@
             // Expose scrollCarousel and trackProductClick globally
             window.scrollCarousel = scrollCarousel;
             window.trackProductClick = function(productName, productPrice) {
-                analytics.trackEvent('product_click', {
-                    event_category: 'Product',
-                    event_action: 'click',
-                    event_label: productName,
-                    price: productPrice,
-                    sharing_id: botData.sharing_id
-                });
+                try {
+                    if (!window.gtag) {
+                        console.warn('Google Analytics not initialized');
+                        return;
+                    }
+                    if (!botData || !botData.sharing_id) {
+                        console.warn('botData not properly initialized');
+                        return;
+                    }
+                    analytics.trackEvent('product_click', {
+                        event_category: 'Product',
+                        event_action: 'click',
+                        event_label: productName,
+                        price: productPrice,
+                        sharing_id: botData.sharing_id
+                    });
+                    console.log('Product click tracked successfully');
+                } catch (error) {
+                    console.error('Error tracking product click:', error);
+                    Sentry.captureException(error, {
+                        extra: {
+                            context: 'trackProductClick',
+                            productName,
+                            productPrice
+                        }
+                    });
+                }
             };
 
             // Call API Function with Streaming
@@ -1648,6 +1735,33 @@
             if (customization.appearance === 'bar') {
                 chatBox.style.bottom = '48px';
             }
+
+            // Add touch event handlers to prevent page scroll when scrolling chat
+            chatMessages.addEventListener('touchmove', function(e) {
+                e.stopPropagation();
+            }, { passive: true });
+
+            // Prevent body scroll when chat is open on mobile
+            function toggleBodyScroll(disable) {
+                if (disable) {
+                    document.body.style.overflow = 'hidden';
+                    document.body.style.position = 'fixed';
+                    document.body.style.width = '100%';
+                } else {
+                    document.body.style.overflow = '';
+                    document.body.style.position = '';
+                    document.body.style.width = '';
+                }
+            }
+
+            // Handle resize events
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 480) {
+                    toggleBodyScroll(false);
+                } else if (chatBox.classList.contains('show')) {
+                    toggleBodyScroll(true);
+                }
+            });
         }
 
         async function fetchBotDataBySharingID(sharingID) {
@@ -1661,7 +1775,7 @@
 
         }
         botData = await fetchBotDataBySharingID(chatbotData.sharingID);
-        botData.sharing_id = chatbotData.sharingID;
+        botData.data.sharing_id = chatbotData.sharingID;
         if (botData.error) {
             errorMessage.innerHTML = botData.error;
         } else if (botData.data) {
