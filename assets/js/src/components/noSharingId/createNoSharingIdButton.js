@@ -16,6 +16,7 @@ export function createNoSharingIdButton(customization = {
   // Create root container and shadow DOM
   const rootContainer = document.createElement('div');
   rootContainer.id = 'dori-error-widget-root';
+  rootContainer.style.display = 'block';
   const shadow = rootContainer.attachShadow({ mode: 'open' });
 
   // Create and append styles to shadow DOM

@@ -58,6 +58,7 @@ export async function initChatWidget(botData, markdownSrc, avatarSrc) {
   // Create root container and attach shadow DOM
   const rootContainer = document.createElement('div');
   rootContainer.id = 'dori-chat-widget-root';
+  rootContainer.style.display = 'block';
   const shadow = rootContainer.attachShadow({ mode: 'open' });
 
   // Create style element for shadow DOM
