@@ -8,7 +8,8 @@ export async function initSentry(src) {
     Sentry.init({
       dsn: "https://0a4a8f2e7d5218cbc7c850d400ad3cba@sentry.hamravesh.com/7582",
       integrations: [new Sentry.BrowserTracing()],
-      tracesSampleRate: 1.0,
+      tracesSampleRate: 0.05,
+      sampleRate: 0.1,
       beforeSend(event) {
         console.log('beforeSend', event);
         const isWidgetError = event.exception?.values?.some(exception => {
