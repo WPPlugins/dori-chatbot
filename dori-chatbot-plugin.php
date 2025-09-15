@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 /*
 Plugin Name: Dori Chatbot
 Description: Dori Chat Bot allows users to integrate a chatbot by simply adding a shortcode to any page.
-Version: 1.0
+Version: 1.0.2
 Author: Dori Tech
 Author URI:  https://dori.tech/
 License: GPLv2 or later
