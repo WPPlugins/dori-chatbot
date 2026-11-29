@@ -23,7 +23,7 @@
 - Fixed bugs
 
 ### 1.1.5
-- Reduce sentry logging
+- Reduce error logging
 
 ### 1.1.4
 - Fixed bugs
